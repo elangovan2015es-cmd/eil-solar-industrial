@@ -324,6 +324,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
 .sbtn.wa{background:linear-gradient(90deg,#25D366,#128C7E);}
 .sbtn.em{background:linear-gradient(90deg,var(--amber),var(--red));}
 .sbtn.xl{background:linear-gradient(90deg,var(--green),#15803d);}
+.sbtn.pdf{background:linear-gradient(90deg,#991b1b,#cc0000);color:#fff;}
 .sbtn.cl{background:linear-gradient(90deg,var(--indigo),#4338ca);}
 
 /* ── MODEL DETAIL ── */
@@ -1740,7 +1741,7 @@ function calc(kwp,bm,demand,cat){
     var dg=Math.pow(1-S.deg,y-1),gen=ag*dg;
     var su2=Math.min(gen*effSelfC,annC),ex2=Math.max(0,gen-su2),gr2=Math.max(0,annC-su2);
     // Escalate rate each year
-    rate*=(1+S.esc);
+    rate=(y<=5)?(isRes?residentialEffectiveRate(bm):t.ur)*Math.pow(1+S.esc,y):(isRes?residentialEffectiveRate(bm):t.ur)*Math.pow(1+S.esc,5); // cap escalation at year 5
     var bw2, bs2;
     if(isRes){
       // Escalate the slab amounts by esc factor for each year
@@ -3219,7 +3220,8 @@ function renderProposal(){
     +'<button class="sbtn em" onclick="sendEmail()">✉ Email</button>'
     +'</div>'
     +'<div class="shr-g">'
-    +'<button class="sbtn xl" onclick="downloadExcel()">⬇ Excel CSV</button>'
+    +'<button class="sbtn xl" onclick="downloadExcel()" style="background:#166534;color:#fff;border:none;border-radius:10px;padding:12px 16px;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:8px;">📊 Download Excel (.xlsx)</button>'
+    +'<button class="sbtn pdf" onclick="downloadPDF()" style="background:#cc0000;color:#fff;border:none;border-radius:10px;padding:12px 16px;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:8px;">📄 Download PDF</button>'
     +'<button class="sbtn cl" onclick="window.location.href=\'tel:'+F.phone+'\'">📞 Call</button>'
     +'</div></div>';
 
@@ -4005,57 +4007,252 @@ function sendEmail(){
 }
 
 function downloadExcel(){
-  var safeK=Math.min(F.kwp,TARIFFS[F.cat].maxKwp);
-  var fin=calc(safeK,F.bm,F.demand,F.cat);
-  var t=TARIFFS[F.cat];
-  var ref="EIL-"+Date.now().toString().slice(-6);
-  var isEpc=F.model==="epc";
-  var rows=[
-    ["EIL SOLAR PROPOSAL — "+F.name,""],["Ref",ref],["Date",today],
-    ["Source","Solar_v4_Universalmodel — Tariff_Lookup & App_Config"],[""],
-    ["CUSTOMER"],["Name",F.name],["Location",F.location||"Tamil Nadu"],["Mobile",F.phone],["Tariff",t.lbl],
-    ["Model",isEpc?"EPC — Own Day 1":"Developer — Zero Upfront"],[""],
-    ["SYSTEM"],["Capacity (kWp)",safeK],["Generation (kWh/yr)",fin.ag],
-    ["Consumption (Units)",F.bm],["Billing",(F.demand>=50?"Monthly":"Bi-monthly")+" (TNEB rule)"],
-    (F.demand>0?["Demand (kVA)",F.demand]:[]),
-    (F.bat?["Battery",F.batKwh+" kWh "+BATT[F.batT].name]:[]),([""],
-    ["TNEB TARIFF (Tariff_Lookup)"],["Energy (Rs/kWh)",t.ur],["Fixed (Rs/kW/mo)",t.fp],
-    ["Network (Rs/kWh)",t.net],
-    ["Tax",t.tax===0?"NIL":t.tax*100+"%"],["Export (Rs/kWh)",t.ex===0?"Banked (Net Metering)":t.ex+" (Feed-in)"],["Mechanism",t.mechanism]),[""],
-    ["BILL COMPARISON"],["Without Solar (Rs/yr)",fin.bw],["With Solar (Rs/yr)",fin.bs],
-    ["Annual Saving (Rs)",fin.y1],["Monthly Saving (Rs)",fin.mo],[""],
-    ["FINANCIAL SUMMARY"],
-    (isEpc
-      ?[["Gross Cost (Rs)",fin.sys],["Subsidy (Rs)",fin.sub],["Net Cost (Rs)",fin.net],
-        (fin.batC?[["Battery (Rs)",fin.batC],["Total (Rs)",fin.total]]:[]),
-        ["Year 1 Saving (Rs)",fin.y1],["Payback (Yrs)",fin.pb],["IRR (%)",fin.irr],["25-Yr Saving (Rs)",fin.cum25],
-        ["Depreciation","40% WDV IT Act S.32"]]
-      :[["Upfront","ZERO"],["Monthly EIL (Rs)",fin.moCharge],["EIL IRR (%)",S.irr*100],
-        ["Contract (yrs)",S.contractYrs],["Post-5yr saving (Rs/yr)",Math.round(fin.bw*Math.pow(1.05,5)-fin.bs)]]
-    ),[""],
-    ["YEAR-BY-YEAR"],["Year","Solar Gen (kWh)","Bill Without Solar (Rs)","Bill With Solar (Rs)","Annual Saving (Rs)","Cumulative (Rs)","Status"]
-  ].flat(2).filter(function(r){return Array.isArray(r);});
+  if(typeof XLSX==="undefined"){ alert("Excel library not loaded."); return; }
+  var safeK = Math.min(F.kwp, TARIFFS[F.cat].maxKwp);
+  var fin   = calc(safeK, F.bm, F.demand, F.cat);
+  var t     = TARIFFS[F.cat];
+  var ref   = "EIL-" + Date.now().toString().slice(-6);
+  var isEpc = F.model === "epc";
+  var wb    = XLSX.utils.book_new();
+
+  // ── Helper styles (XLSX write uses simple cell objects) ──────────────────
+  function c(v, t){ return {v:v, t:t||"s"}; }
+  function cn(v){ return {v:+v||0, t:"n"}; }
+  function ch(v){ return {v:v, t:"s"}; }  // header text
+
+  // ── SHEET 1: PROPOSAL SUMMARY ────────────────────────────────────────────
+  var inv = isEpc ? fin.net + fin.batC : 0;
+  var s1rows = [
+    ["EIL SOLAR PROPOSAL — RAJAN POWER / "+F.name, "", "", ""],
+    ["Ref: "+ref, "", "Date: "+today, ""],
+    ["Prepared by: Kaveri Power Solutions | TNEB LT Industrial III-A", "", "", ""],
+    ["","","",""],
+    ["CUSTOMER DETAILS","","",""],
+    ["Customer Name", F.name||"—",    "Mobile",  F.phone||"—"],
+    ["Location",      F.location||"Tamil Nadu", "Tariff", t.lbl],
+    ["Bi-Monthly Units", F.bm,        "Demand",  F.demand+" kVA"],
+    ["","","",""],
+    ["SOLAR SYSTEM","","",""],
+    ["System Size (kWp)",    safeK,          "Annual Generation (kWh)", fin.ag],
+    ["Self-Consumed (kWh)",  fin.selfU,       "Exported to Grid (kWh)", fin.exp],
+    ["Self-Consumption %",   Math.round(fin.effSelfC*100)+"%", "Grid Draw (kWh)", fin.grid],
+    ["","","",""],
+    ["BILL COMPARISON — YEAR 1","","",""],
+    ["Bill Without Solar (₹/yr)", fin.bw,     "Bill With Solar (₹/yr)", fin.bs],
+    ["Annual Saving (₹/yr)",      fin.y1,     "Monthly Saving (₹/mo)",  fin.mo],
+    ["★ Network Charge (₹/yr)",   fin.nChg,   "Export Income (₹/yr)",   fin.expInc],
+    ["","","",""],
+    ["FINANCIAL SUMMARY","","",""],
+    ["System Cost (₹)",  fin.sys,  "Subsidy (₹)",     fin.sub],
+    ["Net Investment (₹)", fin.net,"Payback (years)",  fin.pb],
+    ["IRR (%)",          fin.irr,  "25-Year Saving (₹)", fin.cum25],
+    ["","","",""],
+    ["TARIFF PARAMETERS","","",""],
+    ["Energy Rate (₹/unit)", t.ur,       "Fixed Charge (₹/kW/mo)", t.fp],
+    ["Network Charge (₹/kWh)", t.net,    "Export Rate (₹/kWh)",    t.ex],
+    ["Electricity Tax",      (t.tax*100)+"%","Mechanism",            t.mechanism],
+    ["Tariff Escalation",    "3%/yr Yrs 1-5 only, FLAT thereafter","",""],
+    ["","","",""],
+    ["ASSUMPTIONS","","",""],
+    ["Cost/kWp (₹)", S.costPerKw, "Yield (kWh/kWp/day)", S.yield],
+    ["Degradation (%/yr)", S.deg*100, "Self-Consumption %", Math.round(fin.effSelfC*100)],
+    ["Escalation Yrs 1-5 (%/yr)", S.esc*100, "Yr 6-25 Escalation", "0% FLAT"],
+  ];
+  var ws1 = XLSX.utils.aoa_to_sheet(s1rows);
+  ws1["!cols"] = [{wch:28},{wch:18},{wch:26},{wch:18}];
+  XLSX.utils.book_append_sheet(wb, ws1, "Proposal Summary");
+
+  // ── SHEET 2: 25-YEAR CASHFLOW ────────────────────────────────────────────
+  var cf_hdr = ["Year","Tariff Rate (₹/unit)","Solar Gen (kWh)",
+                "Self-Used (kWh)","Exported (kWh)","Grid Draw (kWh)",
+                "Bill WITHOUT Solar (₹)","Grid Cost With Solar (₹)",
+                "★ Network Charge (₹)","Export Income (₹)",
+                "Bill WITH Solar (₹)","Annual Saving (₹)","Cumulative Saving (₹)"];
+  var cf_rows = [
+    ["25-YEAR CASHFLOW  |  Tariff escalates 3%/yr for Years 1-5 ONLY — FLAT thereafter  |  Network Charge on ALL generation"],
+    [""],
+    cf_hdr,
+    ["Year 0 — Initial Investment","","","","","","","","","","","",-inv,-inv]
+  ];
+
+  // Derive cap-5 rate for display
+  var baseRate = t.ur;
+  var capRate5 = baseRate * Math.pow(1 + S.esc, 5);
 
   fin.yearlyFull.forEach(function(y){
-    rows.push([y.y,y.gen,y.bw,y.bs,y.sv,y.cum,y.cum>fin.total?"Recovered":"Investing"]);
+    var dispRate = y.y <= 5
+      ? +(baseRate * Math.pow(1 + S.esc, y.y)).toFixed(2)
+      : +capRate5.toFixed(2);
+    var nChgYr = y.nChg || Math.round(y.gen * t.net);
+    cf_rows.push([
+      y.y, dispRate, y.gen,
+      Math.round(y.gen * fin.effSelfC),
+      y.exp, y.grid,
+      y.bw, Math.round(y.bs + y.exp*(t.ex||0) - nChgYr),
+      nChgYr, Math.round(y.exp*(t.ex||0)),
+      y.bs, y.sv, y.cum - inv
+    ]);
   });
-  rows.push([""]);
-  rows.push(["ASSUMPTIONS (App_Config)"],["Cost/kWp (Rs)",S.costPerKw],["CUF (%)",S.cuf*100],
-    ["Yield (kWh/kW/day)",S.yield],["Degradation (%/yr)",S.deg*100],["Escalation (%/yr)",S.esc*100]);
+  cf_rows.push([""]);
+  cf_rows.push(["★ Network charge applied on TOTAL generation (not just export) — unavoidable under FiT",
+    "","","","","","","","","","","",""]);
+  cf_rows.push(["Payback year = when Cumulative Saving (col M) first turns POSITIVE",
+    "","","","","","","","","","","",""]);
 
-  var csv=rows.map(function(r){
-    return r.map(function(c){
-      var s=String(c===null||c===undefined?"":c);
-      if(s.indexOf(",")>-1||s.indexOf('"')>-1)s='"'+s.replace(/"/g,'""')+'"';
-      return s;
-    }).join(",");
-  }).join("\n");
-  var blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
-  var url=URL.createObjectURL(blob);
-  var a=document.createElement("a");a.href=url;
-  a.download="EIL_"+F.name.replace(/\s+/g,"_")+"_"+ref+".csv";
-  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  var ws2 = XLSX.utils.aoa_to_sheet(cf_rows);
+  ws2["!cols"] = [{wch:6},{wch:12},{wch:13},{wch:12},{wch:12},{wch:12},
+                  {wch:15},{wch:15},{wch:15},{wch:13},{wch:15},{wch:13},{wch:15}];
+  XLSX.utils.book_append_sheet(wb, ws2, "25-Yr Cashflow");
+
+  // ── SHEET 3: BILL HISTORY (if bill was uploaded) ─────────────────────────
+  if(F.billLoaded && F._billRows && F._billRows.length){
+    var bh_hdr = ["Period","Assessment Date","Consumption (Units)",
+                  "Recorded Demand (kVA)","Fixed Charges (₹)","Total Charges (₹)"];
+    var bh_rows = [["TNEB Bill History — "+F.billFilename], [""], bh_hdr];
+    F._billRows.forEach(function(r){ bh_rows.push(r); });
+    bh_rows.push([""]);
+    bh_rows.push(["Avg Bi-Monthly Units","",F.billAvgBm]);
+    bh_rows.push(["Peak Demand (kVA)","",F.billMaxDemand]);
+    bh_rows.push(["Recommended kWp","",F.billRecKwp]);
+    var ws3b = XLSX.utils.aoa_to_sheet(bh_rows);
+    ws3b["!cols"] = [{wch:10},{wch:16},{wch:16},{wch:14},{wch:16},{wch:16}];
+    XLSX.utils.book_append_sheet(wb, ws3b, "Bill History");
+  }
+
+  // ── WRITE FILE ───────────────────────────────────────────────────────────
+  var fname = "EIL_"+( F.name||"Customer").replace(/\s+/g,"_")+"_"+ref+".xlsx";
+  XLSX.writeFile(wb, fname);
 }
+
+
+function downloadPDF(){
+  // Build a clean print-friendly page and trigger browser print-to-PDF
+  var safeK = Math.min(F.kwp, TARIFFS[F.cat].maxKwp);
+  var fin   = calc(safeK, F.bm, F.demand, F.cat);
+  var t     = TARIFFS[F.cat];
+  var ref   = "EIL-" + Date.now().toString().slice(-6);
+  var isEpc = F.model === "epc";
+  var inv   = isEpc ? fin.net + fin.batC : 0;
+  var baseRate = t.ur;
+  var capRate5 = +(baseRate * Math.pow(1+S.esc, 5)).toFixed(2);
+
+  // Build year-by-year table rows (25 rows)
+  var yrRows = "";
+  fin.yearlyFull.forEach(function(y){
+    var dr = y.y <= 5 ? +(baseRate*Math.pow(1+S.esc,y.y)).toFixed(2) : capRate5;
+    var nc = y.nChg || Math.round(y.gen*t.net);
+    var recovered = (y.cum - inv) >= 0;
+    yrRows += "<tr style='background:"+(y.y%2===0?"#f8fafc":"#fff")+"'>"
+      + "<td>"+y.y+"</td>"
+      + "<td>"+dr.toFixed(2)+"</td>"
+      + "<td>"+y.gen.toLocaleString("en-IN")+"</td>"
+      + "<td style='color:#cc0000;font-weight:700'>"+nc.toLocaleString("en-IN")+"</td>"
+      + "<td>"+y.sv.toLocaleString("en-IN")+"</td>"
+      + "<td style='font-weight:700;color:"+(recovered?"#166534":"#cc0000")+"'>"
+        +(y.cum-inv).toLocaleString("en-IN")+"</td>"
+      + "</tr>";
+  });
+
+  var html = "<!DOCTYPE html><html><head><meta charset='UTF-8'>"
+    + "<title>EIL Solar Proposal — "+esc(F.name)+"</title>"
+    + "<style>"
+    + "body{font-family:Arial,sans-serif;margin:0;padding:20px;color:#0f172a;font-size:11px}"
+    + "h1{font-size:18px;color:#fff;background:#0f172a;padding:14px 18px;margin:0 0 0 0;border-radius:8px 8px 0 0}"
+    + "h2{font-size:12px;color:#fff;background:#1e3a5f;padding:8px 12px;margin:16px 0 0 0;border-radius:6px 6px 0 0}"
+    + ".subtitle{background:#fffbeb;padding:8px 18px;font-size:10px;color:#92400e;border-radius:0 0 8px 8px;margin-bottom:16px}"
+    + "table{width:100%;border-collapse:collapse;margin-bottom:4px}"
+    + "td,th{padding:5px 8px;border:1px solid #e2e8f0;font-size:10px}"
+    + "th{background:#1e3a5f;color:#fff;font-weight:700;text-align:left}"
+    + ".lbl{color:#64748b;width:36%}.val{font-weight:700;width:14%}"
+    + ".lbl2{color:#64748b;width:36%}.val2{font-weight:700;width:14%}"
+    + ".network{background:#fef2f2!important;color:#cc0000!important;font-weight:700}"
+    + ".saving{background:#f0fdf4!important;color:#166534!important;font-weight:700}"
+    + ".warn{background:#fef2f2;padding:8px 12px;border-left:4px solid #cc0000;font-size:10px;color:#7f1d1d;margin:8px 0;border-radius:0 6px 6px 0}"
+    + ".info{background:#eff6ff;padding:8px 12px;border-left:4px solid #3b82f6;font-size:10px;color:#1e40af;margin:8px 0;border-radius:0 6px 6px 0}"
+    + ".footer{margin-top:20px;font-size:9px;color:#94a3b8;text-align:center;border-top:1px solid #e2e8f0;padding-top:8px}"
+    + "@media print{@page{size:A4;margin:12mm}}"
+    + "</style></head><body>"
+
+    // ── HEADER ──────────────────────────────────────────────────────────────
+    + "<h1>☀ EIL Solar Proposal — Industrial Rooftop</h1>"
+    + "<div class='subtitle'>"
+    + "Ref: <b>"+ref+"</b> &nbsp;|&nbsp; Date: "+today
+    + " &nbsp;|&nbsp; Prepared by: <b>Kaveri Power Solutions</b>"
+    + " &nbsp;|&nbsp; Valid 30 days &nbsp;|&nbsp; TNEB LT Industrial III-A"
+    + "</div>"
+
+    // ── CUSTOMER + SYSTEM ────────────────────────────────────────────────────
+    + "<h2>Customer &amp; System Details</h2>"
+    + "<table><tr>"
+    + "<td class='lbl'>Customer Name</td><td class='val'>"+esc(F.name||"—")+"</td>"
+    + "<td class='lbl2'>Mobile</td><td class='val2'>"+esc(F.phone||"—")+"</td>"
+    + "</tr><tr>"
+    + "<td class='lbl'>Location</td><td class='val'>"+esc(F.location||"Tamil Nadu")+"</td>"
+    + "<td class='lbl2'>Tariff Category</td><td class='val2'>"+t.lbl+"</td>"
+    + "</tr><tr>"
+    + "<td class='lbl'>System Size</td><td class='val'>"+safeK+" kWp</td>"
+    + "<td class='lbl2'>Annual Generation</td><td class='val2'>"+fin.ag.toLocaleString("en-IN")+" kWh</td>"
+    + "</tr><tr>"
+    + "<td class='lbl'>Bi-Monthly Consumption</td><td class='val'>"+F.bm.toLocaleString("en-IN")+" units</td>"
+    + "<td class='lbl2'>Recorded Demand</td><td class='val2'>"+F.demand+" kVA</td>"
+    + "</tr><tr>"
+    + "<td class='lbl'>Self-Consumption %</td><td class='val'>"+Math.round(fin.effSelfC*100)+"%</td>"
+    + "<td class='lbl2'>Grid Draw (yr1)</td><td class='val2'>"+fin.grid.toLocaleString("en-IN")+" kWh</td>"
+    + "</tr></table>"
+
+    // ── BILL COMPARISON ──────────────────────────────────────────────────────
+    + "<h2>Year-1 Bill Comparison</h2>"
+    + "<table><tr>"
+    + "<td class='lbl'>Bill Without Solar</td><td class='val'>₹"+fin.bw.toLocaleString("en-IN")+"</td>"
+    + "<td class='lbl2'>Bill With Solar</td><td class='val2'>₹"+fin.bs.toLocaleString("en-IN")+"</td>"
+    + "</tr><tr>"
+    + "<td class='lbl'>Annual Saving (Year 1)</td><td class='val saving'>₹"+fin.y1.toLocaleString("en-IN")+"</td>"
+    + "<td class='lbl2'>Monthly Saving</td><td class='val2 saving'>₹"+fin.mo.toLocaleString("en-IN")+"</td>"
+    + "</tr><tr>"
+    + "<td class='lbl network'>★ Network Charge (on ALL generation)</td>"
+    + "<td class='val network'>₹"+fin.nChg.toLocaleString("en-IN")+"</td>"
+    + "<td class='lbl2'>Export Income (FiT ₹"+t.ex+"/kWh)</td>"
+    + "<td class='val2' style='color:#166534'>₹"+fin.expInc.toLocaleString("en-IN")+"</td>"
+    + "</tr></table>"
+    + "<div class='warn'>★ Network Charge of ₹1.75/kWh is applied on EVERY unit your solar plant generates "
+    + "— not just exported units. This is unavoidable under TNEB Feed-in Tariff and is fully included in all calculations.</div>"
+
+    // ── FINANCIALS ───────────────────────────────────────────────────────────
+    + "<h2>Financial Summary</h2>"
+    + "<table><tr>"
+    + "<td class='lbl'>System Cost</td><td class='val'>₹"+fin.sys.toLocaleString("en-IN")+"</td>"
+    + "<td class='lbl2'>Government Subsidy</td><td class='val2'>₹"+fin.sub.toLocaleString("en-IN")+(fin.sub===0?" (Nil — Industrial)":"")+"</td>"
+    + "</tr><tr>"
+    + "<td class='lbl'>Net Investment</td><td class='val'>₹"+fin.net.toLocaleString("en-IN")+"</td>"
+    + "<td class='lbl2'>Simple Payback</td><td class='val2'>"+fin.pb+" years</td>"
+    + "</tr><tr>"
+    + "<td class='lbl'>IRR (25-year project)</td><td class='val'>"+fin.irr+"%</td>"
+    + "<td class='lbl2'>25-Year Cumulative Saving</td><td class='val2 saving'>₹"+fin.cum25.toLocaleString("en-IN")+"</td>"
+    + "</tr></table>"
+    + "<div class='info'>Tariff escalation: 3%/yr for Years 1–5 only. Stays FLAT for Years 6–25 (conservative assumption).</div>"
+
+    // ── 25-YEAR TABLE ────────────────────────────────────────────────────────
+    + "<h2>25-Year Cashflow Summary (Network Charge Included)</h2>"
+    + "<table><thead><tr>"
+    + "<th>Yr</th><th>Rate<br>(₹/u)</th><th>Generation<br>(kWh)</th>"
+    + "<th style='background:#7f1d1d'>★ Network<br>Charge (₹)</th>"
+    + "<th>Annual<br>Saving (₹)</th><th>Cumulative<br>Saving (₹)</th>"
+    + "</tr></thead><tbody>"
+    + yrRows
+    + "</tbody></table>"
+
+    + "<div class='footer'>"
+    + "EIL Solar Industrial · Kaveri Power Solutions · Tamil Nadu<br>"
+    + "This proposal is based on TNEB tariff orders and MNRE guidelines. Actual savings may vary ±10% based on weather and usage patterns."
+    + "</div>"
+    + "</body></html>";
+
+  var win = window.open("", "_blank");
+  win.document.write(html);
+  win.document.close();
+  setTimeout(function(){ win.focus(); win.print(); }, 600);
+}
+
 
 function dlSettings(){
   var rows=[["EIL SOLAR SETTINGS & ASSUMPTIONS"],["Source","Solar_v4_Universalmodel Excel"],["Date",today],[""],
@@ -4894,6 +5091,8 @@ function applyParsedBills(bills, fname){
   var rawKwp = daytimeMonthly / kwhPerKwpMonth;
   var recKwp = Math.ceil(rawKwp / 5) * 5; // round up to nearest 5
 
+  // Store raw rows for Excel export
+  F._billRows = bills.map(function(b){ return [b.date||'', '', b.units, b.demand, '', b.total]; });
   F.billLoaded = true;
   F.billFilename = fname;
   F.billCount = bills.length;
