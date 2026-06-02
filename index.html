@@ -324,7 +324,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
 .sbtn.wa{background:linear-gradient(90deg,#25D366,#128C7E);}
 .sbtn.em{background:linear-gradient(90deg,var(--amber),var(--red));}
 .sbtn.xl{background:linear-gradient(90deg,var(--green),#15803d);}
-.sbtn.pdf{background:linear-gradient(90deg,#991b1b,#cc0000);color:#fff;}
 .sbtn.cl{background:linear-gradient(90deg,var(--indigo),#4338ca);}
 
 /* ── MODEL DETAIL ── */
@@ -766,89 +765,70 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
 
       <!-- ═══ SECTION 1B: SOLCAST FORECAST ═══ -->
       <div id="lm-sc" style="display:block">
-        <span class="slbl" style="display:block">&#9728; Solcast Live Forecast</span>
-
-        <!-- Status + Fetch Button -->
-        <div style="display:flex;align-items:center;gap:8px;padding:8px 14px 4px;">
-          <div style="font-size:11px;color:#64748b;background:#f1f5f9;padding:3px 8px;border-radius:6px;flex:1;">Solcast AI · 30-min resolution · 72h</div>
-          <button id="sc-fetch-btn" onclick="scFetchDirect()"
-            style="background:linear-gradient(90deg,#0f172a,#1e3a5f);color:#f59e0b;border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">
-            &#9889; Fetch Solcast
-          </button>
-        </div>
-
-        <!-- 3-day summary cards -->
-        <div class="card">
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:4px 0;">
-            <div style="text-align:center;background:#f0fdf4;border-radius:10px;padding:10px 6px;">
-              <div id="sc-d0-lbl" style="font-size:11px;font-weight:800;color:#166534;">Today</div>
-              <div id="sc-d0-kwh" style="font-size:22px;font-weight:900;color:#15803d;font-family:Rajdhani,sans-serif;">—</div>
-              <div style="font-size:10px;color:#64748b;">kWh forecast</div>
-              <div id="sc-d0-peak" style="font-size:10px;color:#94a3b8;margin-top:2px;">—</div>
+        <span class="slbl" style="display:block">&#9728; Solcast Forecast</span>
+        <div class="card" style="margin:0 12px 10px">
+          <div style="padding:14px 16px 0;display:flex;justify-content:space-between;align-items:center">
+            <div style="font-family:Rajdhani,sans-serif;font-size:16px;font-weight:700;color:#0f172a">3-Day Generation Forecast</div>
+            <div style="font-size:11px;color:#64748b;background:#f1f5f9;padding:3px 8px;border-radius:6px">Solcast AI</div>
+          </div>
+          <div style="padding:10px 16px 4px;font-size:11px;color:#64748b">
+            Elango Home · 6 kWp · Chennai · 30-min intervals
+          </div>
+          <!-- Day summary cards -->
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 16px 12px">
+            <div id="sc-day0" style="background:#f0fdf4;border-radius:10px;padding:10px;text-align:center">
+              <div style="font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Today</div>
+              <div id="sc-d0-kwh" style="font-size:22px;font-weight:800;color:#16a34a;font-family:Rajdhani,sans-serif">—</div>
+              <div style="font-size:10px;color:#64748b">kWh forecast</div>
+              <div id="sc-d0-peak" style="font-size:11px;color:#16a34a;font-weight:700;margin-top:2px">—</div>
             </div>
-            <div style="text-align:center;background:#fffbeb;border-radius:10px;padding:10px 6px;">
-              <div id="sc-d1-lbl" style="font-size:11px;font-weight:800;color:#92400e;">Tomorrow</div>
-              <div id="sc-d1-kwh" style="font-size:22px;font-weight:900;color:#d97706;font-family:Rajdhani,sans-serif;">—</div>
-              <div style="font-size:10px;color:#64748b;">kWh forecast</div>
-              <div id="sc-d1-peak" style="font-size:10px;color:#94a3b8;margin-top:2px;">—</div>
+            <div id="sc-day1" style="background:#fffbeb;border-radius:10px;padding:10px;text-align:center">
+              <div id="sc-d1-lbl" style="font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Tomorrow</div>
+              <div id="sc-d1-kwh" style="font-size:22px;font-weight:800;color:#f59e0b;font-family:Rajdhani,sans-serif">—</div>
+              <div style="font-size:10px;color:#64748b">kWh forecast</div>
+              <div id="sc-d1-peak" style="font-size:11px;color:#f59e0b;font-weight:700;margin-top:2px">—</div>
             </div>
-            <div style="text-align:center;background:#eff6ff;border-radius:10px;padding:10px 6px;">
-              <div id="sc-d2-lbl" style="font-size:11px;font-weight:800;color:#1e40af;">Day 3</div>
-              <div id="sc-d2-kwh" style="font-size:22px;font-weight:900;color:#3b82f6;font-family:Rajdhani,sans-serif;">—</div>
-              <div style="font-size:10px;color:#64748b;">kWh forecast</div>
-              <div id="sc-d2-peak" style="font-size:10px;color:#94a3b8;margin-top:2px;">—</div>
+            <div id="sc-day2" style="background:#eff6ff;border-radius:10px;padding:10px;text-align:center">
+              <div id="sc-d2-lbl" style="font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Day 3</div>
+              <div id="sc-d2-kwh" style="font-size:22px;font-weight:800;color:#3b82f6;font-family:Rajdhani,sans-serif">—</div>
+              <div style="font-size:10px;color:#64748b">kWh forecast</div>
+              <div id="sc-d2-peak" style="font-size:11px;color:#3b82f6;font-weight:700;margin-top:2px">—</div>
             </div>
           </div>
-
-          <!-- Hourly bar chart -->
-          <div style="margin-top:10px;padding:8px 0 0;">
-            <div style="font-size:10px;font-weight:700;color:#475569;margin-bottom:4px;">Today — Hourly Generation (6am–6pm IST)</div>
-            <div id="sc-hourly"
-              style="display:flex;align-items:flex-end;height:64px;gap:2px;padding:0 2px;background:#f8fafc;border-radius:8px;overflow:hidden;">
-              <div style="color:#94a3b8;font-size:10px;margin:auto;">Tap ⚡ Fetch Solcast above to load chart</div>
-            </div>
-            <div style="display:flex;justify-content:space-between;margin-top:2px;padding:0 2px;">
-              <span style="font-size:9px;color:#94a3b8;">6am</span>
-              <span style="font-size:9px;color:#f59e0b;">▮ Now</span>
-              <span style="font-size:9px;color:#94a3b8;">6pm</span>
+          <!-- Hourly bar chart for today -->
+          <div style="padding:0 16px 6px">
+            <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Today Hourly Profile (kW)</div>
+            <div id="sc-hourly" style="display:flex;align-items:flex-end;gap:2px;height:80px;overflow-x:auto"></div>
+            <div style="display:flex;justify-content:space-between;font-size:9px;color:#94a3b8;margin-top:4px;padding:0 2px">
+              <span>6am</span><span>9am</span><span>12pm</span><span>3pm</span><span>6pm</span>
             </div>
           </div>
-
-          <!-- Confidence message -->
-          <div id="sc-confidence" style="margin-top:8px;font-size:11px;color:#475569;background:#f8fafc;border-radius:8px;padding:8px 10px;line-height:1.5;"></div>
-        </div>
-
-        <!-- Status line -->
-        <div id="sc-updated"
-          style="font-size:11px;color:#64748b;background:#f8fafc;border-radius:8px;padding:10px 14px;margin:0 0 8px;text-align:center;word-break:break-word;">
-          ☝ Tap &#9889; Fetch Solcast — enter API Key &amp; Resource ID in Settings first
-        </div>
-
-        <!-- Config error hint (shown when key missing) -->
-        <div id="sc-config-hint" style="display:none;background:#fef2f2;border-left:3px solid #cc0000;padding:8px 12px;border-radius:0 8px 8px 0;font-size:11px;color:#7f1d1d;margin-bottom:8px;">
-          ❌ Solcast API Key or Resource ID not set.<br>
-          Go to <b>Settings → Solcast Configuration</b> and enter both values, then tap ⚡ Fetch Solcast.
-        </div>
-
-        <!-- Manual paste fallback -->
-        <details style="padding:0 14px 8px;">
-          <summary style="cursor:pointer;font-weight:700;color:#475569;padding:4px 0;font-size:12px;">&#128203; Manual paste fallback</summary>
-          <div style="margin-top:8px;">
-            <div style="font-size:11px;color:#94a3b8;margin-bottom:6px;">
-              Go to <b>solcast.com</b> → Your site → Forecasts → copy JSON → paste here:
-            </div>
-            <textarea id="sc-paste" rows="4"
-              placeholder='{"forecasts":[{"period_end":"2026-06-02T05:00:00Z","pv_estimate":1.23,...}]}'
-              style="width:100%;box-sizing:border-box;font-size:11px;border:1.5px solid #e2e8f0;border-radius:8px;padding:8px;color:#374151;font-family:monospace;resize:vertical;"></textarea>
-            <button onclick="scLoadPaste()"
-              style="margin-top:6px;width:100%;background:#475569;color:#fff;border:none;border-radius:8px;padding:9px;font-size:12px;font-weight:700;cursor:pointer;">
-              &#128203; Load from Paste
-            </button>
+          <!-- Confidence range -->
+          <div style="padding:8px 16px 14px">
+            <div id="sc-confidence" style="background:#f8fafc;border-radius:8px;padding:10px;font-size:12px;color:#475569"></div>
           </div>
-        </details>
+          <!-- Status + debug -->
+          <div style="padding:0 16px 10px">
+            <div id="sc-updated" style="font-size:12px;color:#64748b;background:#f8fafc;border-radius:8px;padding:10px;text-align:center;word-break:break-word">Tap ⚡ Load Live Data to fetch forecast</div>
+          </div>
+          <!-- Manual paste fallback -->
+          <div style="padding:0 16px 14px">
+            <details style="font-size:12px;color:#64748b">
+              <summary style="cursor:pointer;font-weight:700;color:#475569;padding:4px 0">&#128203; Manual paste fallback (if GAS Solcast fails)</summary>
+              <div style="margin-top:8px">
+                <div style="font-size:11px;color:#94a3b8;margin-bottom:6px">Go to solcast.com → your site → Forecasts → copy JSON → paste here:</div>
+                <textarea id="sc-paste" rows="4" placeholder='{"forecasts":[{"period_end":"2026-05-22T05:00:00Z","pv_estimate":1.23,...}]}'
+                  style="width:100%;font-size:11px;border:1px solid #e2e8f0;border-radius:6px;padding:8px;box-sizing:border-box;resize:vertical;font-family:monospace;color:#0f172a;background:#f8fafc"></textarea>
+                <button onclick="scLoadPaste()" style="margin-top:6px;width:100%;background:#16a34a;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:700;cursor:pointer">
+                  &#9889; Load Forecast from Paste
+                </button>
+              </div>
+            </details>
+          </div>
+        </div>
       </div>
 
-<!-- ═══ SECTION 2: DAILY GENERATION ═══ -->
+      <!-- ═══ SECTION 2: DAILY GENERATION ═══ -->
       <div id="lm-s2" style="display:none">
         <span class="slbl" style="display:block">&#128197; Daily Generation</span>
 
@@ -1760,7 +1740,7 @@ function calc(kwp,bm,demand,cat){
     var dg=Math.pow(1-S.deg,y-1),gen=ag*dg;
     var su2=Math.min(gen*effSelfC,annC),ex2=Math.max(0,gen-su2),gr2=Math.max(0,annC-su2);
     // Escalate rate each year
-    rate=(y<=5)?(isRes?residentialEffectiveRate(bm):t.ur)*Math.pow(1+S.esc,y):(isRes?residentialEffectiveRate(bm):t.ur)*Math.pow(1+S.esc,5); // cap escalation at year 5
+    rate*=(1+S.esc);
     var bw2, bs2;
     if(isRes){
       // Escalate the slab amounts by esc factor for each year
@@ -2190,63 +2170,32 @@ function checkForCustomerLink(){
 }
 
 function renderWelcome(){
-  var el = document.getElementById("welcome-body");
-
-  el.innerHTML =
-    '<div style="background:linear-gradient(160deg,#0f172a,#1a1a2e 60%,#1e3a5f);padding:32px 20px 28px;text-align:center;">'
-    + '<div style="margin-bottom:16px;">' + logo(64) + '</div>'
-    + '<div style="font-family:Rajdhani,sans-serif;font-size:32px;font-weight:700;color:#fff;"><span style="color:#f59e0b;">Industrial</span> Solar</div>'
-    + '<div style="font-size:13px;color:#94a3b8;font-weight:600;margin-top:4px;">Kaveri Power Solutions &middot; TNEB LT Industrial III-A</div>'
-    + '</div>'
-
-    + '<div style="padding:20px 16px 0;">'
-    + '<button onclick="goPage(&apos;form&apos;)" style="width:100%;background:linear-gradient(135deg,#15803d,#16a34a);border:none;border-radius:16px;padding:20px;cursor:pointer;display:flex;align-items:center;gap:16px;box-shadow:0 6px 20px rgba(22,163,74,0.35);">'
-    + '<div style="font-size:36px;line-height:1;">&#9889;</div>'
-    + '<div style="text-align:left;">'
-    + '<div style="font-family:Rajdhani,sans-serif;font-size:22px;font-weight:700;color:#fff;">New Proposal</div>'
-    + '<div style="font-size:12px;color:#bbf7d0;margin-top:2px;">Upload EB bill &middot; Get solar size &middot; Generate quote</div>'
-    + '</div>'
-    + '<div style="margin-left:auto;font-size:22px;color:#fff;">&#8594;</div>'
-    + '</button>'
-    + '</div>'
-
-    + '<div style="padding:20px 16px 8px;">'
-    + '<div style="font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;">How it works</div>'
-    + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">'
-    + '<div style="background:#fff;border-radius:12px;padding:12px 10px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,0.07);"><div style="font-size:22px;">&#128194;</div><div style="font-size:12px;font-weight:800;color:#0f172a;margin-top:4px;">Upload Bill</div><div style="font-size:10px;color:#64748b;margin-top:2px;line-height:1.3;">Drop your TNEB Excel bill</div></div>'
-    + '<div style="background:#fff;border-radius:12px;padding:12px 10px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,0.07);"><div style="font-size:22px;">&#9728;</div><div style="font-size:12px;font-weight:800;color:#0f172a;margin-top:4px;">Get Sizing</div><div style="font-size:10px;color:#64748b;margin-top:2px;line-height:1.3;">App recommends kWp</div></div>'
-    + '<div style="background:#fff;border-radius:12px;padding:12px 10px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,0.07);"><div style="font-size:22px;">&#128196;</div><div style="font-size:12px;font-weight:800;color:#0f172a;margin-top:4px;">Send Quote</div><div style="font-size:10px;color:#64748b;margin-top:2px;line-height:1.3;">Share via WhatsApp</div></div>'
-    + '</div>'
-    + '</div>'
-
-    + '<div style="margin:4px 16px 8px;background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 1px 6px rgba(0,0,0,0.07);">'
-    + '<div style="font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;">Why Solar for Your Factory?</div>'
-    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">'
-    + '<div style="display:flex;align-items:center;gap:10px;background:#f8fafc;border-radius:8px;padding:8px 10px;"><div style="font-size:20px;">&#128176;</div><div><div style="font-size:14px;font-weight:900;color:#0f172a;">&#8377;8.25/unit</div><div style="font-size:10px;color:#64748b;">Grid tariff today</div></div></div>'
-    + '<div style="display:flex;align-items:center;gap:10px;background:#f8fafc;border-radius:8px;padding:8px 10px;"><div style="font-size:20px;">&#9728;</div><div><div style="font-size:14px;font-weight:900;color:#15803d;">&#8377;1.80/unit</div><div style="font-size:10px;color:#64748b;">Effective solar cost</div></div></div>'
-    + '<div style="display:flex;align-items:center;gap:10px;background:#f8fafc;border-radius:8px;padding:8px 10px;"><div style="font-size:20px;">&#128200;</div><div><div style="font-size:14px;font-weight:900;color:#0f172a;">3&ndash;4 yrs</div><div style="font-size:10px;color:#64748b;">Typical payback</div></div></div>'
-    + '<div style="display:flex;align-items:center;gap:10px;background:#f8fafc;border-radius:8px;padding:8px 10px;"><div style="font-size:20px;">&#127981;</div><div><div style="font-size:14px;font-weight:900;color:#0f172a;">25 yrs</div><div style="font-size:10px;color:#64748b;">Panel life</div></div></div>'
-    + '</div>'
-    + '</div>'
-
-    + '<div style="padding:0 16px 8px;">'
-    + '<button onclick="startVoiceInterview()" style="width:100%;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;">'
-    + '<div style="font-size:22px;">&#127897;</div>'
-    + '<div style="text-align:left;"><div style="font-size:14px;font-weight:800;color:#374151;">Voice Interview Mode</div><div style="font-size:11px;color:#94a3b8;margin-top:1px;">Speak to AI &middot; it fills the form for you</div></div>'
-    + '<div style="margin-left:auto;font-size:16px;color:#94a3b8;">&#8594;</div>'
-    + '</button>'
-    + '</div>'
-
-    + '<div style="padding:0 16px 16px;">'
-    + '<button onclick="goPage(&apos;customer&apos;)" style="width:100%;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;">'
-    + '<div style="font-size:22px;">&#128193;</div>'
-    + '<div style="text-align:left;"><div style="font-size:14px;font-weight:800;color:#374151;">Past Proposals</div><div style="font-size:11px;color:#94a3b8;margin-top:1px;">View &amp; re-send earlier quotes</div></div>'
-    + '<div style="margin-left:auto;font-size:16px;color:#94a3b8;">&#8594;</div>'
-    + '</button>'
-    + '</div>'
-
-    + '<div style="text-align:center;padding-bottom:12px;font-size:11px;color:#94a3b8;font-weight:600;">v' + APP_VERSION + ' &middot; Kaveri Power Solutions &middot; Tamil Nadu</div>';
+  var h='<div class="welcome-wrap">'
+    +'<div class="welcome-logo">'+logo(80)+'</div>'
+    +'<div class="welcome-title"><em>EIL</em> SOLAR</div>'
+    +'<div class="welcome-sub">KAVERI POWER SOLUTIONS</div>'
+    +'<div class="welcome-tag">☀ TNEB SOLAR PROPOSAL GENERATOR</div>'
+    +'<div class="welcome-btns">'
+    +'<button class="wb voice" onclick="startVoiceInterview()">'
+      +'<div class="wb-ico">🎙</div>'
+      +'<div class="wb-text">'
+        +'<div class="wb-title">Voice Mode</div>'
+        +'<div class="wb-desc">Speak naturally — AI asks questions one by one and builds your proposal</div>'
+      +'</div>'
+    +'</button>'
+    +'<button class="wb form" onclick="goPage(\'form\')">'
+      +'<div class="wb-ico">📋</div>'
+      +'<div class="wb-text">'
+        +'<div class="wb-title">Form Mode</div>'
+        +'<div class="wb-desc">Fill in customer details manually with sliders and quick-pick buttons</div>'
+      +'</div>'
+    +'</button>'
+    +'</div>'
+    +'<div class="welcome-footer">v'+APP_VERSION+' · Kaveri Power Solutions · Tamil Nadu</div>'
+    +'</div>';
+  document.getElementById("welcome-body").innerHTML=h;
 }
+
 function goProposal(){
   if(!proposal){
     alert("Please fill in customer details and tap ⚡ Generate first.");
@@ -3239,8 +3188,7 @@ function renderProposal(){
     +'<button class="sbtn em" onclick="sendEmail()">✉ Email</button>'
     +'</div>'
     +'<div class="shr-g">'
-    +'<button class="sbtn xl" onclick="downloadExcel()" style="background:#166534;color:#fff;border:none;border-radius:10px;padding:12px 16px;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:8px;">📊 Download Excel (.xlsx)</button>'
-    +'<button class="sbtn pdf" onclick="downloadPDF()" style="background:#cc0000;color:#fff;border:none;border-radius:10px;padding:12px 16px;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:8px;">📄 Download PDF</button>'
+    +'<button class="sbtn xl" onclick="downloadExcel()">⬇ Excel CSV</button>'
     +'<button class="sbtn cl" onclick="window.location.href=\'tel:'+F.phone+'\'">📞 Call</button>'
     +'</div></div>';
 
@@ -3610,34 +3558,6 @@ function renderSettings(){
     +'</div>'
     +'<button onclick="downloadAppsScript()" style="margin-top:10px;width:100%;border:none;border-radius:8px;padding:10px;background:rgba(79,70,229,0.15);border:1px solid rgba(79,70,229,0.3);font-family:Rajdhani,sans-serif;font-weight:700;font-size:14px;color:#a5b4fc;cursor:pointer;">⬇ Download Apps Script Code</button>'
     +'</div></div>';
-
-  // Solcast Config
-  var savedScKey = localStorage.getItem('sc_api_key') || '';
-  var savedScRes = localStorage.getItem('sc_resource_id') || '';
-  h+='<div class="sp-install">';
-  h+='<div class="sp-install-title">☀ Solcast — Live Forecast Configuration</div>';
-  h+='<div class="sp-install-body">';
-  h+='<div style="font-size:11px;color:#94a3b8;margin-bottom:10px;line-height:1.6">';
-  h+='<b style="color:#f59e0b;">Step 1:</b> Sign up free at solcast.com (10 API calls/day free)<br>';
-  h+='<b style="color:#f59e0b;">Step 2:</b> Create a Rooftop Site → set location, tilt, azimuth, kWp<br>';
-  h+='<b style="color:#f59e0b;">Step 3:</b> Copy your API Key + Resource ID from the site dashboard<br>';
-  h+='<b style="color:#f59e0b;">Step 4:</b> Paste below → Save → go to Monitor → tap ⚡ Fetch Solcast</div>';
-  h+='<div style="margin-bottom:8px;">';
-  h+='<div style="font-size:11px;font-weight:700;color:#e2e8f0;margin-bottom:4px;">Solcast API Key</div>';
-  h+='<div style="display:flex;gap:8px;">';
-  h+='<input id="ef-sc-key" type="password" style="flex:1;background:#1a2744;border:1.5px solid rgba(245,158,11,0.4);border-radius:8px;padding:8px 10px;font-size:12px;color:#e2e8f0;font-family:monospace;outline:none;" placeholder="Paste Solcast API key" value="'+esc(savedScKey)+'"/>';
-  h+='<button onclick="var i=document.getElementById(&apos;ef-sc-key&apos;);i.type=i.type===&apos;password&apos;?&apos;text&apos;:&apos;password&apos;" style="border:none;border-radius:8px;padding:8px 12px;background:#334155;color:#94a3b8;cursor:pointer;font-size:14px;">&#128065;</button>';
-  h+='</div></div>';
-  h+='<div style="margin-bottom:10px;">';
-  h+='<div style="font-size:11px;font-weight:700;color:#e2e8f0;margin-bottom:4px;">Resource ID <span style="color:#64748b;font-weight:400;">(from site dashboard, e.g. abcd-1234-ef56-7890)</span></div>';
-  h+='<input id="ef-sc-res" style="width:100%;box-sizing:border-box;background:#1a2744;border:1.5px solid rgba(245,158,11,0.4);border-radius:8px;padding:8px 10px;font-size:12px;color:#e2e8f0;font-family:monospace;outline:none;" placeholder="40fa-27fa-524d-2f08" value="'+esc(savedScRes)+'"/>';
-  h+='</div>';
-  h+='<div style="display:flex;gap:8px;">';
-  h+='<button onclick="saveSolcastConfig()" style="flex:1;border:none;border-radius:8px;padding:10px;background:var(--amber);font-family:Rajdhani,sans-serif;font-weight:700;font-size:14px;color:#0f172a;cursor:pointer;">&#128190; Save Config</button>';
-  h+='<button onclick="testSolcastDirect()" style="flex:1;border:none;border-radius:8px;padding:10px;background:linear-gradient(90deg,#166534,#16a34a);font-family:Rajdhani,sans-serif;font-weight:700;font-size:14px;color:#fff;cursor:pointer;">&#9889; Test Now</button>';
-  h+='</div>';
-  h+='<div id="sc-test-result" style="margin-top:8px;font-size:11px;min-height:18px;"></div>';
-  h+='</div></div>';
 
   h+='<div class="sp-install">'
     +'<div class="sp-install-title">🔄 App Updates — No Reinstall Needed</div>'
@@ -4054,342 +3974,57 @@ function sendEmail(){
 }
 
 function downloadExcel(){
-  if(typeof XLSX==="undefined"){ alert("Excel library not loaded."); return; }
-  var safeK = Math.min(F.kwp, TARIFFS[F.cat].maxKwp);
-  var fin   = calc(safeK, F.bm, F.demand, F.cat);
-  var t     = TARIFFS[F.cat];
-  var ref   = "EIL-" + Date.now().toString().slice(-6);
-  var isEpc = F.model === "epc";
-  var wb    = XLSX.utils.book_new();
-
-  // ── Helper styles (XLSX write uses simple cell objects) ──────────────────
-  function c(v, t){ return {v:v, t:t||"s"}; }
-  function cn(v){ return {v:+v||0, t:"n"}; }
-  function ch(v){ return {v:v, t:"s"}; }  // header text
-
-  // ── SHEET 1: PROPOSAL SUMMARY ────────────────────────────────────────────
-  var inv = isEpc ? fin.net + fin.batC : 0;
-  var s1rows = [
-    ["EIL SOLAR PROPOSAL — RAJAN POWER / "+F.name, "", "", ""],
-    ["Ref: "+ref, "", "Date: "+today, ""],
-    ["Prepared by: Kaveri Power Solutions | TNEB LT Industrial III-A", "", "", ""],
-    ["","","",""],
-    ["CUSTOMER DETAILS","","",""],
-    ["Customer Name", F.name||"—",    "Mobile",  F.phone||"—"],
-    ["Location",      F.location||"Tamil Nadu", "Tariff", t.lbl],
-    ["Bi-Monthly Units", F.bm,        "Demand",  F.demand+" kVA"],
-    ["","","",""],
-    ["SOLAR SYSTEM","","",""],
-    ["System Size (kWp)",    safeK,          "Annual Generation (kWh)", fin.ag],
-    ["Self-Consumed (kWh)",  fin.selfU,       "Exported to Grid (kWh)", fin.exp],
-    ["Self-Consumption %",   Math.round(fin.effSelfC*100)+"%", "Grid Draw (kWh)", fin.grid],
-    ["","","",""],
-    ["BILL COMPARISON — YEAR 1","","",""],
-    ["Bill Without Solar (₹/yr)", fin.bw,     "Bill With Solar (₹/yr)", fin.bs],
-    ["Annual Saving (₹/yr)",      fin.y1,     "Monthly Saving (₹/mo)",  fin.mo],
-    ["★ Network Charge (₹/yr)",   fin.nChg,   "Export Income (₹/yr)",   fin.expInc],
-    ["","","",""],
-    ["FINANCIAL SUMMARY","","",""],
-    ["System Cost (₹)",  fin.sys,  "Subsidy (₹)",     fin.sub],
-    ["Net Investment (₹)", fin.net,"Payback (years)",  fin.pb],
-    ["IRR (%)",          fin.irr,  "25-Year Saving (₹)", fin.cum25],
-    ["","","",""],
-    ["TARIFF PARAMETERS","","",""],
-    ["Energy Rate (₹/unit)", t.ur,       "Fixed Charge (₹/kW/mo)", t.fp],
-    ["Network Charge (₹/kWh)", t.net,    "Export Rate (₹/kWh)",    t.ex],
-    ["Electricity Tax",      (t.tax*100)+"%","Mechanism",            t.mechanism],
-    ["Tariff Escalation",    "3%/yr Yrs 1-5 only, FLAT thereafter","",""],
-    ["","","",""],
-    ["ASSUMPTIONS","","",""],
-    ["Cost/kWp (₹)", S.costPerKw, "Yield (kWh/kWp/day)", S.yield],
-    ["Degradation (%/yr)", S.deg*100, "Self-Consumption %", Math.round(fin.effSelfC*100)],
-    ["Escalation Yrs 1-5 (%/yr)", S.esc*100, "Yr 6-25 Escalation", "0% FLAT"],
-  ];
-  var ws1 = XLSX.utils.aoa_to_sheet(s1rows);
-  ws1["!cols"] = [{wch:28},{wch:18},{wch:26},{wch:18}];
-  XLSX.utils.book_append_sheet(wb, ws1, "Proposal Summary");
-
-  // ── SHEET 2: 25-YEAR CASHFLOW ────────────────────────────────────────────
-  var cf_hdr = ["Year","Tariff Rate (₹/unit)","Solar Gen (kWh)",
-                "Self-Used (kWh)","Exported (kWh)","Grid Draw (kWh)",
-                "Bill WITHOUT Solar (₹)","Grid Cost With Solar (₹)",
-                "★ Network Charge (₹)","Export Income (₹)",
-                "Bill WITH Solar (₹)","Annual Saving (₹)","Cumulative Saving (₹)"];
-  var cf_rows = [
-    ["25-YEAR CASHFLOW  |  Tariff escalates 3%/yr for Years 1-5 ONLY — FLAT thereafter  |  Network Charge on ALL generation"],
-    [""],
-    cf_hdr,
-    ["Year 0 — Initial Investment","","","","","","","","","","","",-inv,-inv]
-  ];
-
-  // Derive cap-5 rate for display
-  var baseRate = t.ur;
-  var capRate5 = baseRate * Math.pow(1 + S.esc, 5);
+  var safeK=Math.min(F.kwp,TARIFFS[F.cat].maxKwp);
+  var fin=calc(safeK,F.bm,F.demand,F.cat);
+  var t=TARIFFS[F.cat];
+  var ref="EIL-"+Date.now().toString().slice(-6);
+  var isEpc=F.model==="epc";
+  var rows=[
+    ["EIL SOLAR PROPOSAL — "+F.name,""],["Ref",ref],["Date",today],
+    ["Source","Solar_v4_Universalmodel — Tariff_Lookup & App_Config"],[""],
+    ["CUSTOMER"],["Name",F.name],["Location",F.location||"Tamil Nadu"],["Mobile",F.phone],["Tariff",t.lbl],
+    ["Model",isEpc?"EPC — Own Day 1":"Developer — Zero Upfront"],[""],
+    ["SYSTEM"],["Capacity (kWp)",safeK],["Generation (kWh/yr)",fin.ag],
+    ["Consumption (Units)",F.bm],["Billing",(F.demand>=50?"Monthly":"Bi-monthly")+" (TNEB rule)"],
+    (F.demand>0?["Demand (kVA)",F.demand]:[]),
+    (F.bat?["Battery",F.batKwh+" kWh "+BATT[F.batT].name]:[]),([""],
+    ["TNEB TARIFF (Tariff_Lookup)"],["Energy (Rs/kWh)",t.ur],["Fixed (Rs/kW/mo)",t.fp],
+    ["Network (Rs/kWh)",t.net],
+    ["Tax",t.tax===0?"NIL":t.tax*100+"%"],["Export (Rs/kWh)",t.ex===0?"Banked (Net Metering)":t.ex+" (Feed-in)"],["Mechanism",t.mechanism]),[""],
+    ["BILL COMPARISON"],["Without Solar (Rs/yr)",fin.bw],["With Solar (Rs/yr)",fin.bs],
+    ["Annual Saving (Rs)",fin.y1],["Monthly Saving (Rs)",fin.mo],[""],
+    ["FINANCIAL SUMMARY"],
+    (isEpc
+      ?[["Gross Cost (Rs)",fin.sys],["Subsidy (Rs)",fin.sub],["Net Cost (Rs)",fin.net],
+        (fin.batC?[["Battery (Rs)",fin.batC],["Total (Rs)",fin.total]]:[]),
+        ["Year 1 Saving (Rs)",fin.y1],["Payback (Yrs)",fin.pb],["IRR (%)",fin.irr],["25-Yr Saving (Rs)",fin.cum25],
+        ["Depreciation","40% WDV IT Act S.32"]]
+      :[["Upfront","ZERO"],["Monthly EIL (Rs)",fin.moCharge],["EIL IRR (%)",S.irr*100],
+        ["Contract (yrs)",S.contractYrs],["Post-5yr saving (Rs/yr)",Math.round(fin.bw*Math.pow(1.05,5)-fin.bs)]]
+    ),[""],
+    ["YEAR-BY-YEAR"],["Year","Solar Gen (kWh)","Bill Without Solar (Rs)","Bill With Solar (Rs)","Annual Saving (Rs)","Cumulative (Rs)","Status"]
+  ].flat(2).filter(function(r){return Array.isArray(r);});
 
   fin.yearlyFull.forEach(function(y){
-    var dispRate = y.y <= 5
-      ? +(baseRate * Math.pow(1 + S.esc, y.y)).toFixed(2)
-      : +capRate5.toFixed(2);
-    var nChgYr = y.nChg || Math.round(y.gen * t.net);
-    cf_rows.push([
-      y.y, dispRate, y.gen,
-      Math.round(y.gen * fin.effSelfC),
-      y.exp, y.grid,
-      y.bw, Math.round(y.bs + y.exp*(t.ex||0) - nChgYr),
-      nChgYr, Math.round(y.exp*(t.ex||0)),
-      y.bs, y.sv, y.cum - inv
-    ]);
+    rows.push([y.y,y.gen,y.bw,y.bs,y.sv,y.cum,y.cum>fin.total?"Recovered":"Investing"]);
   });
-  cf_rows.push([""]);
-  cf_rows.push(["★ Network charge applied on TOTAL generation (not just export) — unavoidable under FiT",
-    "","","","","","","","","","","",""]);
-  cf_rows.push(["Payback year = when Cumulative Saving (col M) first turns POSITIVE",
-    "","","","","","","","","","","",""]);
+  rows.push([""]);
+  rows.push(["ASSUMPTIONS (App_Config)"],["Cost/kWp (Rs)",S.costPerKw],["CUF (%)",S.cuf*100],
+    ["Yield (kWh/kW/day)",S.yield],["Degradation (%/yr)",S.deg*100],["Escalation (%/yr)",S.esc*100]);
 
-  var ws2 = XLSX.utils.aoa_to_sheet(cf_rows);
-  ws2["!cols"] = [{wch:6},{wch:12},{wch:13},{wch:12},{wch:12},{wch:12},
-                  {wch:15},{wch:15},{wch:15},{wch:13},{wch:15},{wch:13},{wch:15}];
-  XLSX.utils.book_append_sheet(wb, ws2, "25-Yr Cashflow");
-
-  // ── SHEET 3: BILL HISTORY (if bill was uploaded) ─────────────────────────
-  if(F.billLoaded && F._billRows && F._billRows.length){
-    var bh_hdr = ["Period","Assessment Date","Consumption (Units)",
-                  "Recorded Demand (kVA)","Fixed Charges (₹)","Total Charges (₹)"];
-    var bh_rows = [["TNEB Bill History — "+F.billFilename], [""], bh_hdr];
-    F._billRows.forEach(function(r){ bh_rows.push(r); });
-    bh_rows.push([""]);
-    bh_rows.push(["Avg Bi-Monthly Units","",F.billAvgBm]);
-    bh_rows.push(["Peak Demand (kVA)","",F.billMaxDemand]);
-    bh_rows.push(["Recommended kWp","",F.billRecKwp]);
-    var ws3b = XLSX.utils.aoa_to_sheet(bh_rows);
-    ws3b["!cols"] = [{wch:10},{wch:16},{wch:16},{wch:14},{wch:16},{wch:16}];
-    XLSX.utils.book_append_sheet(wb, ws3b, "Bill History");
-  }
-
-  // ── WRITE FILE ───────────────────────────────────────────────────────────
-  var fname = "EIL_"+( F.name||"Customer").replace(/\s+/g,"_")+"_"+ref+".xlsx";
-  XLSX.writeFile(wb, fname);
+  var csv=rows.map(function(r){
+    return r.map(function(c){
+      var s=String(c===null||c===undefined?"":c);
+      if(s.indexOf(",")>-1||s.indexOf('"')>-1)s='"'+s.replace(/"/g,'""')+'"';
+      return s;
+    }).join(",");
+  }).join("\n");
+  var blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;
+  a.download="EIL_"+F.name.replace(/\s+/g,"_")+"_"+ref+".csv";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
 }
-
-
-function downloadPDF(){
-  // Build a clean print-friendly page and trigger browser print-to-PDF
-  var safeK = Math.min(F.kwp, TARIFFS[F.cat].maxKwp);
-  var fin   = calc(safeK, F.bm, F.demand, F.cat);
-  var t     = TARIFFS[F.cat];
-  var ref   = "EIL-" + Date.now().toString().slice(-6);
-  var isEpc = F.model === "epc";
-  var inv   = isEpc ? fin.net + fin.batC : 0;
-  var baseRate = t.ur;
-  var capRate5 = +(baseRate * Math.pow(1+S.esc, 5)).toFixed(2);
-
-  // Build year-by-year table rows (25 rows)
-  var yrRows = "";
-  fin.yearlyFull.forEach(function(y){
-    var dr = y.y <= 5 ? +(baseRate*Math.pow(1+S.esc,y.y)).toFixed(2) : capRate5;
-    var nc = y.nChg || Math.round(y.gen*t.net);
-    var recovered = (y.cum - inv) >= 0;
-    yrRows += "<tr style='background:"+(y.y%2===0?"#f8fafc":"#fff")+"'>"
-      + "<td>"+y.y+"</td>"
-      + "<td>"+dr.toFixed(2)+"</td>"
-      + "<td>"+y.gen.toLocaleString("en-IN")+"</td>"
-      + "<td style='color:#cc0000;font-weight:700'>"+nc.toLocaleString("en-IN")+"</td>"
-      + "<td>"+y.sv.toLocaleString("en-IN")+"</td>"
-      + "<td style='font-weight:700;color:"+(recovered?"#166534":"#cc0000")+"'>"
-        +(y.cum-inv).toLocaleString("en-IN")+"</td>"
-      + "</tr>";
-  });
-
-  var html = "<!DOCTYPE html><html><head><meta charset='UTF-8'>"
-    + "<title>EIL Solar Proposal — "+esc(F.name)+"</title>"
-    + "<style>"
-    + "body{font-family:Arial,sans-serif;margin:0;padding:20px;color:#0f172a;font-size:11px}"
-    + "h1{font-size:18px;color:#fff;background:#0f172a;padding:14px 18px;margin:0 0 0 0;border-radius:8px 8px 0 0}"
-    + "h2{font-size:12px;color:#fff;background:#1e3a5f;padding:8px 12px;margin:16px 0 0 0;border-radius:6px 6px 0 0}"
-    + ".subtitle{background:#fffbeb;padding:8px 18px;font-size:10px;color:#92400e;border-radius:0 0 8px 8px;margin-bottom:16px}"
-    + "table{width:100%;border-collapse:collapse;margin-bottom:4px}"
-    + "td,th{padding:5px 8px;border:1px solid #e2e8f0;font-size:10px}"
-    + "th{background:#1e3a5f;color:#fff;font-weight:700;text-align:left}"
-    + ".lbl{color:#64748b;width:36%}.val{font-weight:700;width:14%}"
-    + ".lbl2{color:#64748b;width:36%}.val2{font-weight:700;width:14%}"
-    + ".network{background:#fef2f2!important;color:#cc0000!important;font-weight:700}"
-    + ".saving{background:#f0fdf4!important;color:#166534!important;font-weight:700}"
-    + ".warn{background:#fef2f2;padding:8px 12px;border-left:4px solid #cc0000;font-size:10px;color:#7f1d1d;margin:8px 0;border-radius:0 6px 6px 0}"
-    + ".info{background:#eff6ff;padding:8px 12px;border-left:4px solid #3b82f6;font-size:10px;color:#1e40af;margin:8px 0;border-radius:0 6px 6px 0}"
-    + ".footer{margin-top:20px;font-size:9px;color:#94a3b8;text-align:center;border-top:1px solid #e2e8f0;padding-top:8px}"
-    + "@media print{@page{size:A4;margin:12mm}}"
-    + "</style></head><body>"
-
-    // ── HEADER ──────────────────────────────────────────────────────────────
-    + "<h1>☀ EIL Solar Proposal — Industrial Rooftop</h1>"
-    + "<div class='subtitle'>"
-    + "Ref: <b>"+ref+"</b> &nbsp;|&nbsp; Date: "+today
-    + " &nbsp;|&nbsp; Prepared by: <b>Kaveri Power Solutions</b>"
-    + " &nbsp;|&nbsp; Valid 30 days &nbsp;|&nbsp; TNEB LT Industrial III-A"
-    + "</div>"
-
-    // ── CUSTOMER + SYSTEM ────────────────────────────────────────────────────
-    + "<h2>Customer &amp; System Details</h2>"
-    + "<table><tr>"
-    + "<td class='lbl'>Customer Name</td><td class='val'>"+esc(F.name||"—")+"</td>"
-    + "<td class='lbl2'>Mobile</td><td class='val2'>"+esc(F.phone||"—")+"</td>"
-    + "</tr><tr>"
-    + "<td class='lbl'>Location</td><td class='val'>"+esc(F.location||"Tamil Nadu")+"</td>"
-    + "<td class='lbl2'>Tariff Category</td><td class='val2'>"+t.lbl+"</td>"
-    + "</tr><tr>"
-    + "<td class='lbl'>System Size</td><td class='val'>"+safeK+" kWp</td>"
-    + "<td class='lbl2'>Annual Generation</td><td class='val2'>"+fin.ag.toLocaleString("en-IN")+" kWh</td>"
-    + "</tr><tr>"
-    + "<td class='lbl'>Bi-Monthly Consumption</td><td class='val'>"+F.bm.toLocaleString("en-IN")+" units</td>"
-    + "<td class='lbl2'>Recorded Demand</td><td class='val2'>"+F.demand+" kVA</td>"
-    + "</tr><tr>"
-    + "<td class='lbl'>Self-Consumption %</td><td class='val'>"+Math.round(fin.effSelfC*100)+"%</td>"
-    + "<td class='lbl2'>Grid Draw (yr1)</td><td class='val2'>"+fin.grid.toLocaleString("en-IN")+" kWh</td>"
-    + "</tr></table>"
-
-    // ── BILL COMPARISON ──────────────────────────────────────────────────────
-    + "<h2>Year-1 Bill Comparison</h2>"
-    + "<table><tr>"
-    + "<td class='lbl'>Bill Without Solar</td><td class='val'>₹"+fin.bw.toLocaleString("en-IN")+"</td>"
-    + "<td class='lbl2'>Bill With Solar</td><td class='val2'>₹"+fin.bs.toLocaleString("en-IN")+"</td>"
-    + "</tr><tr>"
-    + "<td class='lbl'>Annual Saving (Year 1)</td><td class='val saving'>₹"+fin.y1.toLocaleString("en-IN")+"</td>"
-    + "<td class='lbl2'>Monthly Saving</td><td class='val2 saving'>₹"+fin.mo.toLocaleString("en-IN")+"</td>"
-    + "</tr><tr>"
-    + "<td class='lbl network'>★ Network Charge (on ALL generation)</td>"
-    + "<td class='val network'>₹"+fin.nChg.toLocaleString("en-IN")+"</td>"
-    + "<td class='lbl2'>Export Income (FiT ₹"+t.ex+"/kWh)</td>"
-    + "<td class='val2' style='color:#166534'>₹"+fin.expInc.toLocaleString("en-IN")+"</td>"
-    + "</tr></table>"
-    + "<div class='warn'>★ Network Charge of ₹1.75/kWh is applied on EVERY unit your solar plant generates "
-    + "— not just exported units. This is unavoidable under TNEB Feed-in Tariff and is fully included in all calculations.</div>"
-
-    // ── FINANCIALS ───────────────────────────────────────────────────────────
-    + "<h2>Financial Summary</h2>"
-    + "<table><tr>"
-    + "<td class='lbl'>System Cost</td><td class='val'>₹"+fin.sys.toLocaleString("en-IN")+"</td>"
-    + "<td class='lbl2'>Government Subsidy</td><td class='val2'>₹"+fin.sub.toLocaleString("en-IN")+(fin.sub===0?" (Nil — Industrial)":"")+"</td>"
-    + "</tr><tr>"
-    + "<td class='lbl'>Net Investment</td><td class='val'>₹"+fin.net.toLocaleString("en-IN")+"</td>"
-    + "<td class='lbl2'>Simple Payback</td><td class='val2'>"+fin.pb+" years</td>"
-    + "</tr><tr>"
-    + "<td class='lbl'>IRR (25-year project)</td><td class='val'>"+fin.irr+"%</td>"
-    + "<td class='lbl2'>25-Year Cumulative Saving</td><td class='val2 saving'>₹"+fin.cum25.toLocaleString("en-IN")+"</td>"
-    + "</tr></table>"
-    + "<div class='info'>Tariff escalation: 3%/yr for Years 1–5 only. Stays FLAT for Years 6–25 (conservative assumption).</div>"
-
-    // ── 25-YEAR TABLE ────────────────────────────────────────────────────────
-    + "<h2>25-Year Cashflow Summary (Network Charge Included)</h2>"
-    + "<table><thead><tr>"
-    + "<th>Yr</th><th>Rate<br>(₹/u)</th><th>Generation<br>(kWh)</th>"
-    + "<th style='background:#7f1d1d'>★ Network<br>Charge (₹)</th>"
-    + "<th>Annual<br>Saving (₹)</th><th>Cumulative<br>Saving (₹)</th>"
-    + "</tr></thead><tbody>"
-    + yrRows
-    + "</tbody></table>"
-
-    + "<div class='footer'>"
-    + "EIL Solar Industrial · Kaveri Power Solutions · Tamil Nadu<br>"
-    + "This proposal is based on TNEB tariff orders and MNRE guidelines. Actual savings may vary ±10% based on weather and usage patterns."
-    + "</div>"
-    + "</body></html>";
-
-  var win = window.open("", "_blank");
-  win.document.write(html);
-  win.document.close();
-  setTimeout(function(){ win.focus(); win.print(); }, 600);
-}
-
-
-// ── Solcast config save & test ────────────────────────────────────────────────
-function saveSolcastConfig() {
-  var key = (document.getElementById('ef-sc-key')||{}).value || '';
-  var res = (document.getElementById('ef-sc-res')||{}).value || '';
-  key = key.trim(); res = res.trim();
-  if(!key || !res) { alert('Please enter both API Key and Resource ID'); return; }
-  localStorage.setItem('sc_api_key', key);
-  localStorage.setItem('sc_resource_id', res);
-  SC_API_KEY = key; SC_RES_ID = res;
-  var el = document.getElementById('sc-test-result');
-  if(el) { el.style.color='#16a34a'; el.textContent='✅ Saved! Go to Monitor → tap ⚡ Fetch Solcast'; }
-}
-
-async function testSolcastDirect() {
-  var key = (document.getElementById('ef-sc-key')||{}).value || '';
-  var res = (document.getElementById('ef-sc-res')||{}).value || '';
-  key = key.trim(); res = res.trim();
-  var el = document.getElementById('sc-test-result');
-  if(!key || !res) {
-    if(el) { el.style.color='#cc0000'; el.textContent='❌ Enter API Key and Resource ID first'; }
-    return;
-  }
-  if(el) { el.style.color='#f59e0b'; el.textContent='⏳ Testing connection to Solcast...'; }
-
-  // Save first
-  localStorage.setItem('sc_api_key', key);
-  localStorage.setItem('sc_resource_id', res);
-  SC_API_KEY = key; SC_RES_ID = res;
-
-  var endpoint = 'https://api.solcast.com.au/rooftop_sites/' + res + '/forecasts?format=json&hours=48&api_key=' + key;
-  var proxyUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent(endpoint);
-
-  try {
-    var resp = await fetch(proxyUrl, {signal: AbortSignal.timeout(15000)});
-    var outer = await resp.json();
-    var text  = outer.contents || '';
-
-    if(text.indexOf('"response_status"') > -1 || text.indexOf('"error_messages"') > -1) {
-      var obj = JSON.parse(text);
-      var msg = (obj.response_status && obj.response_status.error_messages)
-        ? obj.response_status.error_messages.join(', ')
-        : (obj.error_messages ? obj.error_messages.join(', ') : 'Unknown API error');
-      if(el) { el.style.color='#cc0000'; el.textContent='❌ Solcast API error: ' + msg; }
-      return;
-    }
-
-    var data = JSON.parse(text);
-    if(data.forecasts && data.forecasts.length) {
-      SC_DATA = data;
-      localStorage.setItem('lm_solcast_data', JSON.stringify(data));
-      localStorage.setItem('lm_solcast_data_ts', new Date().toISOString());
-      if(el) { el.style.color='#16a34a'; el.textContent='✅ Connected! ' + data.forecasts.length + ' forecast periods loaded. Go to Monitor to view chart.'; }
-    } else {
-      if(el) { el.style.color='#cc0000'; el.textContent='❌ Connected but no forecast data — check Resource ID'; }
-    }
-  } catch(e) {
-    // Try proxy 2
-    var proxy2 = 'https://corsproxy.io/?' + encodeURIComponent(endpoint);
-    try {
-      var r2   = await fetch(proxy2, {signal: AbortSignal.timeout(15000)});
-      var t2   = await r2.text();
-      var d2   = JSON.parse(t2);
-      if(d2.forecasts && d2.forecasts.length) {
-        SC_DATA = d2;
-        localStorage.setItem('lm_solcast_data', JSON.stringify(d2));
-        localStorage.setItem('lm_solcast_data_ts', new Date().toISOString());
-        if(el) { el.style.color='#16a34a'; el.textContent='✅ Connected (proxy 2) — ' + d2.forecasts.length + ' periods. Go to Monitor.'; }
-      } else {
-        if(el) { el.style.color='#cc0000'; el.textContent='❌ No forecast data — check Resource ID'; }
-      }
-    } catch(e2) {
-      if(el) {
-        el.style.color='#cc0000';
-        el.textContent='❌ Cannot reach Solcast: ' + e.message
-          + '. Try: (1) check API key (2) check internet (3) use manual paste on Monitor page';
-      }
-    }
-  }
-}
-
-// Show config hint on monitor if key not set
-function scCheckConfig() {
-  var hint = document.getElementById('sc-config-hint');
-  if(!hint) return;
-  var k = localStorage.getItem('sc_api_key') || '';
-  var r = localStorage.getItem('sc_resource_id') || '';
-  hint.style.display = (!k || !r) ? 'block' : 'none';
-}
-
 
 function dlSettings(){
   var rows=[["EIL SOLAR SETTINGS & ASSUMPTIONS"],["Source","Solar_v4_Universalmodel Excel"],["Date",today],[""],
@@ -5228,8 +4863,6 @@ function applyParsedBills(bills, fname){
   var rawKwp = daytimeMonthly / kwhPerKwpMonth;
   var recKwp = Math.ceil(rawKwp / 5) * 5; // round up to nearest 5
 
-  // Store raw rows for Excel export
-  F._billRows = bills.map(function(b){ return [b.date||'', '', b.units, b.demand, '', b.total]; });
   F.billLoaded = true;
   F.billFilename = fname;
   F.billCount = bills.length;
@@ -5306,97 +4939,8 @@ if(window.navigator.standalone){
 </script>
 <script>
 // ─── SOLCAST FORECAST ──────────────────────────────────────
-var SC_DATA    = null;
-var SC_KEY     = 'lm_solcast_data';
-var SC_API_KEY = localStorage.getItem('sc_api_key') || '';
-var SC_RES_ID  = localStorage.getItem('sc_resource_id') || '';
-
-// Direct Solcast fetch (bypasses GAS — uses CORS proxy)
-async function scFetchDirect() {
-  SC_API_KEY = localStorage.getItem('sc_api_key') || '';
-  SC_RES_ID  = localStorage.getItem('sc_resource_id') || '';
-  if(!SC_API_KEY || !SC_RES_ID) {
-    alert('Please enter your Solcast API Key and Resource ID in Settings first.');
-    return;
-  }
-  var upd = document.getElementById('sc-updated');
-  var btn = document.getElementById('sc-fetch-btn');
-  if(upd) upd.textContent = '⏳ Fetching from Solcast...';
-  if(btn) { btn.disabled = true; btn.textContent = '⏳ Fetching...'; }
-
-  // Solcast endpoint
-  var endpoint = 'https://api.solcast.com.au/rooftop_sites/' + SC_RES_ID
-    + '/forecasts?format=json&hours=72&api_key=' + SC_API_KEY;
-
-  // Try method 1: allorigins CORS proxy
-  var proxyUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent(endpoint);
-
-  try {
-    var resp = await fetch(proxyUrl, {signal: AbortSignal.timeout(15000)});
-    var outer = await resp.json();
-    var text  = outer.contents;
-    if(!text) throw new Error('Empty response from proxy');
-
-    // Check for Solcast error in response
-    if(text.indexOf('"response_status"') > -1 || text.indexOf('"error_messages"') > -1) {
-      var errObj = JSON.parse(text);
-      var errMsg = (errObj.response_status && errObj.response_status.error_messages)
-        ? errObj.response_status.error_messages.join(', ')
-        : (errObj.error_messages ? errObj.error_messages.join(', ') : 'API error');
-      throw new Error('Solcast API: ' + errMsg);
-    }
-
-    var data = JSON.parse(text);
-    if(!data.forecasts || !data.forecasts.length)
-      throw new Error('No forecasts in response — check Resource ID');
-
-    SC_DATA = data;
-    localStorage.setItem(SC_KEY, JSON.stringify(data));
-    localStorage.setItem(SC_KEY + '_ts', new Date().toISOString());
-    scRender();
-    if(btn) { btn.disabled = false; btn.textContent = '⚡ Refresh Forecast'; }
-    lmSt('ok', '✅ Solcast live data loaded — ' + data.forecasts.length + ' periods');
-
-  } catch(e1) {
-    // Method 1 failed — try method 2: corsproxy.io
-    var proxy2 = 'https://corsproxy.io/?' + encodeURIComponent(endpoint);
-    try {
-      var resp2 = await fetch(proxy2, {signal: AbortSignal.timeout(15000)});
-      var text2 = await resp2.text();
-      if(!text2 || text2.trim().startsWith('<')) throw new Error('HTML response');
-
-      // Check for Solcast error
-      if(text2.indexOf('"response_status"') > -1 || text2.indexOf('"error_messages"') > -1) {
-        var errObj2 = JSON.parse(text2);
-        var errMsg2 = (errObj2.response_status && errObj2.response_status.error_messages)
-          ? errObj2.response_status.error_messages.join(', ')
-          : 'API error';
-        throw new Error('Solcast API: ' + errMsg2);
-      }
-
-      var data2 = JSON.parse(text2);
-      if(!data2.forecasts || !data2.forecasts.length)
-        throw new Error('No forecasts — check Resource ID');
-
-      SC_DATA = data2;
-      localStorage.setItem(SC_KEY, JSON.stringify(data2));
-      localStorage.setItem(SC_KEY + '_ts', new Date().toISOString());
-      scRender();
-      if(btn) { btn.disabled = false; btn.textContent = '⚡ Refresh Forecast'; }
-      lmSt('ok', '✅ Solcast loaded (proxy 2) — ' + data2.forecasts.length + ' periods');
-
-    } catch(e2) {
-      // Both proxies failed — show detailed diagnostic
-      var upd2 = document.getElementById('sc-updated');
-      var msg = '❌ Direct fetch failed. \n\nError 1: ' + e1.message + '\nError 2: ' + e2.message
-        + '\n\nOptions:\n1. Use GAS proxy (tap ⚡ Load Live Data)\n2. Paste JSON manually below\n3. Check API key & Resource ID in Settings';
-      if(upd2) upd2.textContent = msg.replace(/\n/g,' | ');
-      if(btn) { btn.disabled = false; btn.textContent = '⚡ Refresh Forecast'; }
-      lmSt('error', 'Solcast fetch failed — try manual paste below');
-      console.error('Solcast proxy 1:', e1); console.error('Solcast proxy 2:', e2);
-    }
-  }
-}
+var SC_DATA = null;
+var SC_KEY  = 'lm_solcast_data';
 
 function scLoadPaste() {
   var ta = document.getElementById('sc-paste');
@@ -5834,7 +5378,6 @@ function lmRestore() {
   // Step 2: Try to pull latest from Google Sheet (fills any gaps / recent days)
   setTimeout(lmBulkImportHistory, 1200);
   // Load Solcast forecast from storage (no delay needed — SC_DATA loaded from localStorage)
-  scCheckConfig();
   scRender();
   // Auto-load if we have a saved GAS URL — fetch live data on page open
   if(localStorage.getItem('lm_gas_url')) {
