@@ -766,70 +766,89 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
 
       <!-- ═══ SECTION 1B: SOLCAST FORECAST ═══ -->
       <div id="lm-sc" style="display:block">
-        <span class="slbl" style="display:block">&#9728; Solcast Forecast</span>
-        <div class="card" style="margin:0 12px 10px">
-          <div style="padding:14px 16px 0;display:flex;justify-content:space-between;align-items:center">
-            <div style="font-family:Rajdhani,sans-serif;font-size:16px;font-weight:700;color:#0f172a">3-Day Generation Forecast</div>
-            <div style="font-size:11px;color:#64748b;background:#f1f5f9;padding:3px 8px;border-radius:6px">Solcast AI</div>
-          </div>
-          <div style="padding:10px 16px 4px;font-size:11px;color:#64748b">
-            Elango Home · 6 kWp · Chennai · 30-min intervals
-          </div>
-          <!-- Day summary cards -->
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 16px 12px">
-            <div id="sc-day0" style="background:#f0fdf4;border-radius:10px;padding:10px;text-align:center">
-              <div style="font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Today</div>
-              <div id="sc-d0-kwh" style="font-size:22px;font-weight:800;color:#16a34a;font-family:Rajdhani,sans-serif">—</div>
-              <div style="font-size:10px;color:#64748b">kWh forecast</div>
-              <div id="sc-d0-peak" style="font-size:11px;color:#16a34a;font-weight:700;margin-top:2px">—</div>
-            </div>
-            <div id="sc-day1" style="background:#fffbeb;border-radius:10px;padding:10px;text-align:center">
-              <div id="sc-d1-lbl" style="font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Tomorrow</div>
-              <div id="sc-d1-kwh" style="font-size:22px;font-weight:800;color:#f59e0b;font-family:Rajdhani,sans-serif">—</div>
-              <div style="font-size:10px;color:#64748b">kWh forecast</div>
-              <div id="sc-d1-peak" style="font-size:11px;color:#f59e0b;font-weight:700;margin-top:2px">—</div>
-            </div>
-            <div id="sc-day2" style="background:#eff6ff;border-radius:10px;padding:10px;text-align:center">
-              <div id="sc-d2-lbl" style="font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Day 3</div>
-              <div id="sc-d2-kwh" style="font-size:22px;font-weight:800;color:#3b82f6;font-family:Rajdhani,sans-serif">—</div>
-              <div style="font-size:10px;color:#64748b">kWh forecast</div>
-              <div id="sc-d2-peak" style="font-size:11px;color:#3b82f6;font-weight:700;margin-top:2px">—</div>
-            </div>
-          </div>
-          <!-- Hourly bar chart for today -->
-          <div style="padding:0 16px 6px">
-            <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Today Hourly Profile (kW)</div>
-            <div id="sc-hourly" style="display:flex;align-items:flex-end;gap:2px;height:80px;overflow-x:auto"></div>
-            <div style="display:flex;justify-content:space-between;font-size:9px;color:#94a3b8;margin-top:4px;padding:0 2px">
-              <span>6am</span><span>9am</span><span>12pm</span><span>3pm</span><span>6pm</span>
-            </div>
-          </div>
-          <!-- Confidence range -->
-          <div style="padding:8px 16px 14px">
-            <div id="sc-confidence" style="background:#f8fafc;border-radius:8px;padding:10px;font-size:12px;color:#475569"></div>
-          </div>
-          <!-- Status + debug -->
-          <div style="padding:0 16px 10px">
-            <div id="sc-updated" style="font-size:12px;color:#64748b;background:#f8fafc;border-radius:8px;padding:10px;text-align:center;word-break:break-word">Tap ⚡ Load Live Data to fetch forecast</div>
-          </div>
-          <!-- Manual paste fallback -->
-          <div style="padding:0 16px 14px">
-            <details style="font-size:12px;color:#64748b">
-              <summary style="cursor:pointer;font-weight:700;color:#475569;padding:4px 0">&#128203; Manual paste fallback (if GAS Solcast fails)</summary>
-              <div style="margin-top:8px">
-                <div style="font-size:11px;color:#94a3b8;margin-bottom:6px">Go to solcast.com → your site → Forecasts → copy JSON → paste here:</div>
-                <textarea id="sc-paste" rows="4" placeholder='{"forecasts":[{"period_end":"2026-05-22T05:00:00Z","pv_estimate":1.23,...}]}'
-                  style="width:100%;font-size:11px;border:1px solid #e2e8f0;border-radius:6px;padding:8px;box-sizing:border-box;resize:vertical;font-family:monospace;color:#0f172a;background:#f8fafc"></textarea>
-                <button onclick="scLoadPaste()" style="margin-top:6px;width:100%;background:#16a34a;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:700;cursor:pointer">
-                  &#9889; Load Forecast from Paste
-                </button>
-              </div>
-            </details>
-          </div>
+        <span class="slbl" style="display:block">&#9728; Solcast Live Forecast</span>
+
+        <!-- Status + Fetch Button -->
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 14px 4px;">
+          <div style="font-size:11px;color:#64748b;background:#f1f5f9;padding:3px 8px;border-radius:6px;flex:1;">Solcast AI · 30-min resolution · 72h</div>
+          <button id="sc-fetch-btn" onclick="scFetchDirect()"
+            style="background:linear-gradient(90deg,#0f172a,#1e3a5f);color:#f59e0b;border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">
+            &#9889; Fetch Solcast
+          </button>
         </div>
+
+        <!-- 3-day summary cards -->
+        <div class="card">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:4px 0;">
+            <div style="text-align:center;background:#f0fdf4;border-radius:10px;padding:10px 6px;">
+              <div id="sc-d0-lbl" style="font-size:11px;font-weight:800;color:#166534;">Today</div>
+              <div id="sc-d0-kwh" style="font-size:22px;font-weight:900;color:#15803d;font-family:Rajdhani,sans-serif;">—</div>
+              <div style="font-size:10px;color:#64748b;">kWh forecast</div>
+              <div id="sc-d0-peak" style="font-size:10px;color:#94a3b8;margin-top:2px;">—</div>
+            </div>
+            <div style="text-align:center;background:#fffbeb;border-radius:10px;padding:10px 6px;">
+              <div id="sc-d1-lbl" style="font-size:11px;font-weight:800;color:#92400e;">Tomorrow</div>
+              <div id="sc-d1-kwh" style="font-size:22px;font-weight:900;color:#d97706;font-family:Rajdhani,sans-serif;">—</div>
+              <div style="font-size:10px;color:#64748b;">kWh forecast</div>
+              <div id="sc-d1-peak" style="font-size:10px;color:#94a3b8;margin-top:2px;">—</div>
+            </div>
+            <div style="text-align:center;background:#eff6ff;border-radius:10px;padding:10px 6px;">
+              <div id="sc-d2-lbl" style="font-size:11px;font-weight:800;color:#1e40af;">Day 3</div>
+              <div id="sc-d2-kwh" style="font-size:22px;font-weight:900;color:#3b82f6;font-family:Rajdhani,sans-serif;">—</div>
+              <div style="font-size:10px;color:#64748b;">kWh forecast</div>
+              <div id="sc-d2-peak" style="font-size:10px;color:#94a3b8;margin-top:2px;">—</div>
+            </div>
+          </div>
+
+          <!-- Hourly bar chart -->
+          <div style="margin-top:10px;padding:8px 0 0;">
+            <div style="font-size:10px;font-weight:700;color:#475569;margin-bottom:4px;">Today — Hourly Generation (6am–6pm IST)</div>
+            <div id="sc-hourly"
+              style="display:flex;align-items:flex-end;height:64px;gap:2px;padding:0 2px;background:#f8fafc;border-radius:8px;overflow:hidden;">
+              <div style="color:#94a3b8;font-size:10px;margin:auto;">Tap ⚡ Fetch Solcast above to load chart</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:2px;padding:0 2px;">
+              <span style="font-size:9px;color:#94a3b8;">6am</span>
+              <span style="font-size:9px;color:#f59e0b;">▮ Now</span>
+              <span style="font-size:9px;color:#94a3b8;">6pm</span>
+            </div>
+          </div>
+
+          <!-- Confidence message -->
+          <div id="sc-confidence" style="margin-top:8px;font-size:11px;color:#475569;background:#f8fafc;border-radius:8px;padding:8px 10px;line-height:1.5;"></div>
+        </div>
+
+        <!-- Status line -->
+        <div id="sc-updated"
+          style="font-size:11px;color:#64748b;background:#f8fafc;border-radius:8px;padding:10px 14px;margin:0 0 8px;text-align:center;word-break:break-word;">
+          ☝ Tap &#9889; Fetch Solcast — enter API Key &amp; Resource ID in Settings first
+        </div>
+
+        <!-- Config error hint (shown when key missing) -->
+        <div id="sc-config-hint" style="display:none;background:#fef2f2;border-left:3px solid #cc0000;padding:8px 12px;border-radius:0 8px 8px 0;font-size:11px;color:#7f1d1d;margin-bottom:8px;">
+          ❌ Solcast API Key or Resource ID not set.<br>
+          Go to <b>Settings → Solcast Configuration</b> and enter both values, then tap ⚡ Fetch Solcast.
+        </div>
+
+        <!-- Manual paste fallback -->
+        <details style="padding:0 14px 8px;">
+          <summary style="cursor:pointer;font-weight:700;color:#475569;padding:4px 0;font-size:12px;">&#128203; Manual paste fallback</summary>
+          <div style="margin-top:8px;">
+            <div style="font-size:11px;color:#94a3b8;margin-bottom:6px;">
+              Go to <b>solcast.com</b> → Your site → Forecasts → copy JSON → paste here:
+            </div>
+            <textarea id="sc-paste" rows="4"
+              placeholder='{"forecasts":[{"period_end":"2026-06-02T05:00:00Z","pv_estimate":1.23,...}]}'
+              style="width:100%;box-sizing:border-box;font-size:11px;border:1.5px solid #e2e8f0;border-radius:8px;padding:8px;color:#374151;font-family:monospace;resize:vertical;"></textarea>
+            <button onclick="scLoadPaste()"
+              style="margin-top:6px;width:100%;background:#475569;color:#fff;border:none;border-radius:8px;padding:9px;font-size:12px;font-weight:700;cursor:pointer;">
+              &#128203; Load from Paste
+            </button>
+          </div>
+        </details>
       </div>
 
-      <!-- ═══ SECTION 2: DAILY GENERATION ═══ -->
+<!-- ═══ SECTION 2: DAILY GENERATION ═══ -->
       <div id="lm-s2" style="display:none">
         <span class="slbl" style="display:block">&#128197; Daily Generation</span>
 
@@ -3592,6 +3611,34 @@ function renderSettings(){
     +'<button onclick="downloadAppsScript()" style="margin-top:10px;width:100%;border:none;border-radius:8px;padding:10px;background:rgba(79,70,229,0.15);border:1px solid rgba(79,70,229,0.3);font-family:Rajdhani,sans-serif;font-weight:700;font-size:14px;color:#a5b4fc;cursor:pointer;">⬇ Download Apps Script Code</button>'
     +'</div></div>';
 
+  // Solcast Config
+  var savedScKey = localStorage.getItem('sc_api_key') || '';
+  var savedScRes = localStorage.getItem('sc_resource_id') || '';
+  h+='<div class="sp-install">';
+  h+='<div class="sp-install-title">☀ Solcast — Live Forecast Configuration</div>';
+  h+='<div class="sp-install-body">';
+  h+='<div style="font-size:11px;color:#94a3b8;margin-bottom:10px;line-height:1.6">';
+  h+='<b style="color:#f59e0b;">Step 1:</b> Sign up free at solcast.com (10 API calls/day free)<br>';
+  h+='<b style="color:#f59e0b;">Step 2:</b> Create a Rooftop Site → set location, tilt, azimuth, kWp<br>';
+  h+='<b style="color:#f59e0b;">Step 3:</b> Copy your API Key + Resource ID from the site dashboard<br>';
+  h+='<b style="color:#f59e0b;">Step 4:</b> Paste below → Save → go to Monitor → tap ⚡ Fetch Solcast</div>';
+  h+='<div style="margin-bottom:8px;">';
+  h+='<div style="font-size:11px;font-weight:700;color:#e2e8f0;margin-bottom:4px;">Solcast API Key</div>';
+  h+='<div style="display:flex;gap:8px;">';
+  h+='<input id="ef-sc-key" type="password" style="flex:1;background:#1a2744;border:1.5px solid rgba(245,158,11,0.4);border-radius:8px;padding:8px 10px;font-size:12px;color:#e2e8f0;font-family:monospace;outline:none;" placeholder="Paste Solcast API key" value="'+esc(savedScKey)+'"/>';
+  h+='<button onclick="var i=document.getElementById(&apos;ef-sc-key&apos;);i.type=i.type===&apos;password&apos;?&apos;text&apos;:&apos;password&apos;" style="border:none;border-radius:8px;padding:8px 12px;background:#334155;color:#94a3b8;cursor:pointer;font-size:14px;">&#128065;</button>';
+  h+='</div></div>';
+  h+='<div style="margin-bottom:10px;">';
+  h+='<div style="font-size:11px;font-weight:700;color:#e2e8f0;margin-bottom:4px;">Resource ID <span style="color:#64748b;font-weight:400;">(from site dashboard, e.g. abcd-1234-ef56-7890)</span></div>';
+  h+='<input id="ef-sc-res" style="width:100%;box-sizing:border-box;background:#1a2744;border:1.5px solid rgba(245,158,11,0.4);border-radius:8px;padding:8px 10px;font-size:12px;color:#e2e8f0;font-family:monospace;outline:none;" placeholder="40fa-27fa-524d-2f08" value="'+esc(savedScRes)+'"/>';
+  h+='</div>';
+  h+='<div style="display:flex;gap:8px;">';
+  h+='<button onclick="saveSolcastConfig()" style="flex:1;border:none;border-radius:8px;padding:10px;background:var(--amber);font-family:Rajdhani,sans-serif;font-weight:700;font-size:14px;color:#0f172a;cursor:pointer;">&#128190; Save Config</button>';
+  h+='<button onclick="testSolcastDirect()" style="flex:1;border:none;border-radius:8px;padding:10px;background:linear-gradient(90deg,#166534,#16a34a);font-family:Rajdhani,sans-serif;font-weight:700;font-size:14px;color:#fff;cursor:pointer;">&#9889; Test Now</button>';
+  h+='</div>';
+  h+='<div id="sc-test-result" style="margin-top:8px;font-size:11px;min-height:18px;"></div>';
+  h+='</div></div>';
+
   h+='<div class="sp-install">'
     +'<div class="sp-install-title">🔄 App Updates — No Reinstall Needed</div>'
     +'<div class="sp-install-body">'
@@ -4251,6 +4298,96 @@ function downloadPDF(){
   win.document.write(html);
   win.document.close();
   setTimeout(function(){ win.focus(); win.print(); }, 600);
+}
+
+
+// ── Solcast config save & test ────────────────────────────────────────────────
+function saveSolcastConfig() {
+  var key = (document.getElementById('ef-sc-key')||{}).value || '';
+  var res = (document.getElementById('ef-sc-res')||{}).value || '';
+  key = key.trim(); res = res.trim();
+  if(!key || !res) { alert('Please enter both API Key and Resource ID'); return; }
+  localStorage.setItem('sc_api_key', key);
+  localStorage.setItem('sc_resource_id', res);
+  SC_API_KEY = key; SC_RES_ID = res;
+  var el = document.getElementById('sc-test-result');
+  if(el) { el.style.color='#16a34a'; el.textContent='✅ Saved! Go to Monitor → tap ⚡ Fetch Solcast'; }
+}
+
+async function testSolcastDirect() {
+  var key = (document.getElementById('ef-sc-key')||{}).value || '';
+  var res = (document.getElementById('ef-sc-res')||{}).value || '';
+  key = key.trim(); res = res.trim();
+  var el = document.getElementById('sc-test-result');
+  if(!key || !res) {
+    if(el) { el.style.color='#cc0000'; el.textContent='❌ Enter API Key and Resource ID first'; }
+    return;
+  }
+  if(el) { el.style.color='#f59e0b'; el.textContent='⏳ Testing connection to Solcast...'; }
+
+  // Save first
+  localStorage.setItem('sc_api_key', key);
+  localStorage.setItem('sc_resource_id', res);
+  SC_API_KEY = key; SC_RES_ID = res;
+
+  var endpoint = 'https://api.solcast.com.au/rooftop_sites/' + res + '/forecasts?format=json&hours=48&api_key=' + key;
+  var proxyUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent(endpoint);
+
+  try {
+    var resp = await fetch(proxyUrl, {signal: AbortSignal.timeout(15000)});
+    var outer = await resp.json();
+    var text  = outer.contents || '';
+
+    if(text.indexOf('"response_status"') > -1 || text.indexOf('"error_messages"') > -1) {
+      var obj = JSON.parse(text);
+      var msg = (obj.response_status && obj.response_status.error_messages)
+        ? obj.response_status.error_messages.join(', ')
+        : (obj.error_messages ? obj.error_messages.join(', ') : 'Unknown API error');
+      if(el) { el.style.color='#cc0000'; el.textContent='❌ Solcast API error: ' + msg; }
+      return;
+    }
+
+    var data = JSON.parse(text);
+    if(data.forecasts && data.forecasts.length) {
+      SC_DATA = data;
+      localStorage.setItem('lm_solcast_data', JSON.stringify(data));
+      localStorage.setItem('lm_solcast_data_ts', new Date().toISOString());
+      if(el) { el.style.color='#16a34a'; el.textContent='✅ Connected! ' + data.forecasts.length + ' forecast periods loaded. Go to Monitor to view chart.'; }
+    } else {
+      if(el) { el.style.color='#cc0000'; el.textContent='❌ Connected but no forecast data — check Resource ID'; }
+    }
+  } catch(e) {
+    // Try proxy 2
+    var proxy2 = 'https://corsproxy.io/?' + encodeURIComponent(endpoint);
+    try {
+      var r2   = await fetch(proxy2, {signal: AbortSignal.timeout(15000)});
+      var t2   = await r2.text();
+      var d2   = JSON.parse(t2);
+      if(d2.forecasts && d2.forecasts.length) {
+        SC_DATA = d2;
+        localStorage.setItem('lm_solcast_data', JSON.stringify(d2));
+        localStorage.setItem('lm_solcast_data_ts', new Date().toISOString());
+        if(el) { el.style.color='#16a34a'; el.textContent='✅ Connected (proxy 2) — ' + d2.forecasts.length + ' periods. Go to Monitor.'; }
+      } else {
+        if(el) { el.style.color='#cc0000'; el.textContent='❌ No forecast data — check Resource ID'; }
+      }
+    } catch(e2) {
+      if(el) {
+        el.style.color='#cc0000';
+        el.textContent='❌ Cannot reach Solcast: ' + e.message
+          + '. Try: (1) check API key (2) check internet (3) use manual paste on Monitor page';
+      }
+    }
+  }
+}
+
+// Show config hint on monitor if key not set
+function scCheckConfig() {
+  var hint = document.getElementById('sc-config-hint');
+  if(!hint) return;
+  var k = localStorage.getItem('sc_api_key') || '';
+  var r = localStorage.getItem('sc_resource_id') || '';
+  hint.style.display = (!k || !r) ? 'block' : 'none';
 }
 
 
@@ -5169,8 +5306,97 @@ if(window.navigator.standalone){
 </script>
 <script>
 // ─── SOLCAST FORECAST ──────────────────────────────────────
-var SC_DATA = null;
-var SC_KEY  = 'lm_solcast_data';
+var SC_DATA    = null;
+var SC_KEY     = 'lm_solcast_data';
+var SC_API_KEY = localStorage.getItem('sc_api_key') || '';
+var SC_RES_ID  = localStorage.getItem('sc_resource_id') || '';
+
+// Direct Solcast fetch (bypasses GAS — uses CORS proxy)
+async function scFetchDirect() {
+  SC_API_KEY = localStorage.getItem('sc_api_key') || '';
+  SC_RES_ID  = localStorage.getItem('sc_resource_id') || '';
+  if(!SC_API_KEY || !SC_RES_ID) {
+    alert('Please enter your Solcast API Key and Resource ID in Settings first.');
+    return;
+  }
+  var upd = document.getElementById('sc-updated');
+  var btn = document.getElementById('sc-fetch-btn');
+  if(upd) upd.textContent = '⏳ Fetching from Solcast...';
+  if(btn) { btn.disabled = true; btn.textContent = '⏳ Fetching...'; }
+
+  // Solcast endpoint
+  var endpoint = 'https://api.solcast.com.au/rooftop_sites/' + SC_RES_ID
+    + '/forecasts?format=json&hours=72&api_key=' + SC_API_KEY;
+
+  // Try method 1: allorigins CORS proxy
+  var proxyUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent(endpoint);
+
+  try {
+    var resp = await fetch(proxyUrl, {signal: AbortSignal.timeout(15000)});
+    var outer = await resp.json();
+    var text  = outer.contents;
+    if(!text) throw new Error('Empty response from proxy');
+
+    // Check for Solcast error in response
+    if(text.indexOf('"response_status"') > -1 || text.indexOf('"error_messages"') > -1) {
+      var errObj = JSON.parse(text);
+      var errMsg = (errObj.response_status && errObj.response_status.error_messages)
+        ? errObj.response_status.error_messages.join(', ')
+        : (errObj.error_messages ? errObj.error_messages.join(', ') : 'API error');
+      throw new Error('Solcast API: ' + errMsg);
+    }
+
+    var data = JSON.parse(text);
+    if(!data.forecasts || !data.forecasts.length)
+      throw new Error('No forecasts in response — check Resource ID');
+
+    SC_DATA = data;
+    localStorage.setItem(SC_KEY, JSON.stringify(data));
+    localStorage.setItem(SC_KEY + '_ts', new Date().toISOString());
+    scRender();
+    if(btn) { btn.disabled = false; btn.textContent = '⚡ Refresh Forecast'; }
+    lmSt('ok', '✅ Solcast live data loaded — ' + data.forecasts.length + ' periods');
+
+  } catch(e1) {
+    // Method 1 failed — try method 2: corsproxy.io
+    var proxy2 = 'https://corsproxy.io/?' + encodeURIComponent(endpoint);
+    try {
+      var resp2 = await fetch(proxy2, {signal: AbortSignal.timeout(15000)});
+      var text2 = await resp2.text();
+      if(!text2 || text2.trim().startsWith('<')) throw new Error('HTML response');
+
+      // Check for Solcast error
+      if(text2.indexOf('"response_status"') > -1 || text2.indexOf('"error_messages"') > -1) {
+        var errObj2 = JSON.parse(text2);
+        var errMsg2 = (errObj2.response_status && errObj2.response_status.error_messages)
+          ? errObj2.response_status.error_messages.join(', ')
+          : 'API error';
+        throw new Error('Solcast API: ' + errMsg2);
+      }
+
+      var data2 = JSON.parse(text2);
+      if(!data2.forecasts || !data2.forecasts.length)
+        throw new Error('No forecasts — check Resource ID');
+
+      SC_DATA = data2;
+      localStorage.setItem(SC_KEY, JSON.stringify(data2));
+      localStorage.setItem(SC_KEY + '_ts', new Date().toISOString());
+      scRender();
+      if(btn) { btn.disabled = false; btn.textContent = '⚡ Refresh Forecast'; }
+      lmSt('ok', '✅ Solcast loaded (proxy 2) — ' + data2.forecasts.length + ' periods');
+
+    } catch(e2) {
+      // Both proxies failed — show detailed diagnostic
+      var upd2 = document.getElementById('sc-updated');
+      var msg = '❌ Direct fetch failed. \n\nError 1: ' + e1.message + '\nError 2: ' + e2.message
+        + '\n\nOptions:\n1. Use GAS proxy (tap ⚡ Load Live Data)\n2. Paste JSON manually below\n3. Check API key & Resource ID in Settings';
+      if(upd2) upd2.textContent = msg.replace(/\n/g,' | ');
+      if(btn) { btn.disabled = false; btn.textContent = '⚡ Refresh Forecast'; }
+      lmSt('error', 'Solcast fetch failed — try manual paste below');
+      console.error('Solcast proxy 1:', e1); console.error('Solcast proxy 2:', e2);
+    }
+  }
+}
 
 function scLoadPaste() {
   var ta = document.getElementById('sc-paste');
@@ -5608,6 +5834,7 @@ function lmRestore() {
   // Step 2: Try to pull latest from Google Sheet (fills any gaps / recent days)
   setTimeout(lmBulkImportHistory, 1200);
   // Load Solcast forecast from storage (no delay needed — SC_DATA loaded from localStorage)
+  scCheckConfig();
   scRender();
   // Auto-load if we have a saved GAS URL — fetch live data on page open
   if(localStorage.getItem('lm_gas_url')) {
